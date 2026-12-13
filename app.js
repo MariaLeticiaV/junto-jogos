@@ -113,6 +113,66 @@ function renderNem(state) {
   document.querySelector('#discarded-cards').replaceChildren();
 }
 
+function renderNoPode(state) {
+  const game = state.noPode;
+  if (!game) return;
+  const finished = state.status === 'finished';
+  document.querySelector('#np-mode-label').textContent = game.mode === 'teams' ? 'DOIS TIMES' : 'TODOS CONTRA O PASSADOR';
+  document.querySelector('#np-turn').textContent = `${game.turn}/${game.totalTurns}`;
+  document.querySelector('#np-message').textContent = game.message || state.message;
+  const role = document.querySelector('#np-role');
+  if (game.mode === 'teams') role.textContent = game.isActive
+    ? `Sua vez de descrever para o Time ${game.activeTeam}.`
+    : game.isOpponent ? `Você está no Time ${game.viewerTeam}. Fiscalize as palavras proibidas!`
+      : `Você está no Time ${game.viewerTeam}. ${game.activePlayerName} descreve para seu time.`;
+  else role.textContent = game.isActive
+    ? 'Descreva a palavra. Os outros dois tentam adivinhar.'
+    : 'Adivinhe a palavra ou sinalize se alguém disser um termo proibido.';
+  const card = document.querySelector('#np-card');
+  const hiddenCard = document.querySelector('#np-hidden-card');
+  card.hidden = !game.word || finished;
+  hiddenCard.hidden = Boolean(game.word) || finished;
+  document.querySelector('#np-word').textContent = game.word || '';
+  document.querySelector('#np-forbidden').replaceChildren(...(game.forbidden || []).map(word => {
+    const item = document.createElement('li'); item.textContent = word; return item;
+  }));
+  document.querySelector('#np-countdown').textContent = finished || !game.deadlineAt
+    ? '—' : String(Math.max(0, Math.ceil((game.deadlineAt - Date.now()) / 1000)));
+  const correct = document.querySelector('#np-correct');
+  const flag = document.querySelector('#np-flag');
+  correct.hidden = !game.canCorrect || finished;
+  correct.disabled = finished;
+  flag.hidden = !game.canFlag || finished;
+  flag.disabled = finished;
+  const scores = document.querySelector('#np-scores');
+  scores.replaceChildren(...game.scores.map(item => {
+    const row = document.createElement('div'); row.className = 'nem-score';
+    const name = document.createElement('strong');
+    name.textContent = item.members ? `${item.name} · ${item.members.join(', ')}` : item.name;
+    const score = document.createElement('span'); score.textContent = `${item.score} ${item.score === 1 ? 'ponto' : 'pontos'}`;
+    row.append(name, score); return row;
+  }));
+  const result = document.querySelector('#np-result');
+  result.hidden = !finished;
+  if (!finished) return;
+  const maxScore = Math.max(...game.scores.map(item => item.score));
+  const winners = game.scores.filter(item => item.score === maxScore);
+  const winnerText = winners.length > 1
+    ? `${winners.slice(0, -1).map(item => item.name).join(', ')} e ${winners.at(-1).name}`
+    : winners[0]?.name || 'A turma';
+  const tied = winners.length > 1;
+  document.querySelector('#np-result-title').textContent = game.mode === 'teams'
+    ? tied ? `Empate entre ${winnerText}!` : `Vitória do ${winnerText}!`
+      : tied ? `Empate: ${winnerText}!` : `${winnerText} acertou mais palavras!`;
+  document.querySelector('#np-result-copy').textContent = game.mode === 'teams'
+    ? 'Fim das rodadas. Confiram o placar da turma.' : 'Fim das rodadas no modo todos contra o passador.';
+}
+setInterval(() => {
+  if (roomState?.game === 'Não Pode' && roomState.status === 'playing' && roomState.noPode?.deadlineAt) {
+    document.querySelector('#np-countdown').textContent = String(Math.max(0, Math.ceil((roomState.noPode.deadlineAt - Date.now()) / 1000)));
+  }
+}, 250);
+
 function createRoomState(state) {
   roomState = state;
   document.querySelector('#dialog-game').textContent = state.game;
@@ -120,7 +180,8 @@ function createRoomState(state) {
   document.querySelector('#lobby-view').hidden = state.status !== 'lobby';
   document.querySelector('#mind-view').hidden = state.game !== 'The Mind' || state.status === 'lobby';
   document.querySelector('#nem-view').hidden = state.game !== 'Nem a Pato' || state.status === 'lobby';
-  const maxPlayers = state.game === 'Nem a Pato' ? 10 : 6;
+  document.querySelector('#no-pode-view').hidden = state.game !== 'Não Pode' || state.status === 'lobby';
+  const maxPlayers = state.game === 'Nem a Pato' ? 10 : state.game === 'Não Pode' ? 8 : 6;
   document.querySelector('#player-count').textContent = `${state.players.length}/${maxPlayers}`;
   document.querySelector('#room-players').replaceChildren(...state.players.map((player, index) => {
     const row = document.createElement('div'); row.className = 'player-row';
@@ -134,7 +195,8 @@ function createRoomState(state) {
   const start = document.querySelector('#start-game');
   const isHost = state.myPlayerId === state.hostId;
   start.hidden = !isHost;
-  document.querySelector('#host-hint').textContent = isHost ? (state.players.length < 2 ? 'Espere mais alguém entrar para começar.' : 'Sua turma está pronta?') : 'Aguardando quem criou a sala começar.';
+  const minPlayers = state.game === 'Não Pode' ? 3 : 2;
+  document.querySelector('#host-hint').textContent = isHost ? (state.players.length < minPlayers ? `Espere mais ${minPlayers - state.players.length} pessoa${minPlayers - state.players.length === 1 ? '' : 's'} entrar para começar.` : 'Sua turma está pronta?') : 'Aguardando quem criou a sala começar.';
   dialogMessage.textContent = state.notice || (state.status === 'lobby' ? state.message : '');
   if (state.game === 'The Mind' && state.status !== 'lobby') {
     document.querySelector('#mind-level').textContent = state.level;
@@ -165,6 +227,7 @@ function createRoomState(state) {
     renderNem(state);
     if (state.status === 'finished') dialogMessage.textContent = '';
   }
+  if (state.game === 'Não Pode' && state.status !== 'lobby') renderNoPode(state);
 }
 
 socket.on('roomState', createRoomState);
@@ -173,6 +236,7 @@ socket.on('roomClosed', message => {
   clearRoomSession(); roomState = null;
   document.querySelector('#lobby-view').hidden = true;
   document.querySelector('#mind-view').hidden = true;
+  document.querySelector('#no-pode-view').hidden = true;
   if (dialog.open) dialogMessage.textContent = message;
   else notice.textContent = message;
 });
@@ -195,7 +259,7 @@ socket.on('connect_error', () => { if (dialog.open) dialogMessage.textContent = 
 
 document.querySelector('#create-room').addEventListener('click', () => {
   const name = getName(); if (!name) return;
-  if (!['The Mind', 'Nem a Pato'].includes(selectedGame)) { notice.textContent = 'Esse jogo ainda está chegando.'; return; }
+  if (!['The Mind', 'Nem a Pato', 'Não Pode'].includes(selectedGame)) { notice.textContent = 'Esse jogo ainda está chegando.'; return; }
   clearRoomSession();
   socket.emit('createRoom', { name, game: selectedGame }, result => {
     if (!result?.ok) return showRoomError(result?.error || 'Não foi possível criar a sala.');
@@ -229,6 +293,12 @@ document.querySelector('#nem-bid-form').addEventListener('submit', event => {
 });
 document.querySelector('#nem-challenge').addEventListener('click', () => {
   socket.emit('nemChallenge', result => { if (result && !result.ok) showRoomError(result.error); });
+});
+document.querySelector('#np-correct').addEventListener('click', () => {
+  socket.emit('noPodeCorrect', result => { if (result && !result.ok) showRoomError(result.error); });
+});
+document.querySelector('#np-flag').addEventListener('click', () => {
+  socket.emit('noPodeFlag', result => { if (result && !result.ok) showRoomError(result.error); });
 });
 document.querySelector('#copy-code').addEventListener('click', async event => {
   const code = event.currentTarget.dataset.code;

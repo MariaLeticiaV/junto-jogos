@@ -102,6 +102,17 @@
       </article>
       <div class="table-label">PLACAR · 1 CARTA = 1 PATO</div><div class="nem-scores" id="nem-scores"></div>
     </section>
+    <section id="no-pode-view" class="no-pode-view" hidden>
+      <div class="np-topline"><span id="np-mode-label">TIMES</span><strong id="np-turn">1/3</strong></div>
+      <div class="np-timer" aria-live="polite"><span>TEMPO</span><strong id="np-countdown">60</strong><small>segundos</small></div>
+      <p class="mind-message" id="np-message"></p>
+      <div class="np-role" id="np-role"></div>
+      <article class="np-card" id="np-card" hidden><span>FALE SEM DIZER</span><h3 id="np-word"></h3><div class="np-forbidden-label">NÃO PODE</div><ul id="np-forbidden"></ul></article>
+      <div class="np-hidden-card" id="np-hidden-card" hidden>A palavra está no celular de quem está descrevendo.</div>
+      <div class="np-actions"><button class="button button-primary" id="np-correct">Acertamos!</button><button class="button button-secondary" id="np-flag">NÃO PODE!</button></div>
+      <div class="table-label">PLACAR</div><div class="nem-scores" id="np-scores"></div>
+      <article class="nem-result" id="np-result" hidden><div class="nem-result-mark" aria-hidden="true">✳</div><span>FIM DE PARTIDA</span><h3 id="np-result-title"></h3><p id="np-result-copy"></p></article>
+    </section>
     <button class="button button-secondary leave-room" id="leave-room">Sair da sala</button>
   </dialog>
   <script src="/socket.io/socket.io.js"></script>

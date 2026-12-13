@@ -32,6 +32,16 @@ Se alguém perder a conexão ao alternar de aplicativo ou voltar ao navegador, o
 
 A versão digital traz 112 perguntas numéricas próprias, divididas entre 10 categorias. Cada partida sorteia 10 perguntas e garante pelo menos uma de cada categoria. Algumas perguntas trazem uma data ou referência para deixar claro quando o dado pode variar. As cartas físicas e os módulos avançados não estão incluídos ainda.
 
+## Jogar Não Pode
+
+1. Selecione **Não Pode**, reúna de 3 a 8 pessoas e quem criou a sala inicia a partida.
+2. Com 4 a 8 pessoas, o site forma dois times equilibrados. Cada pessoa recebe uma vez de 60 segundos para descrever palavras ao próprio time, sem dizer os cinco termos proibidos. O time adversário vê a carta e pode fiscalizar.
+3. O passador marca **Acertamos!** para pontuar. Se o time adversário sinalizar **NÃO PODE!**, a carta é descartada sem ponto.
+4. Com 3 pessoas, a partida usa o modo **Todos contra o passador**: uma pessoa descreve e as outras duas tentam adivinhar; quem tocar primeiro em **Acertamos!** ganha o ponto. As funções se alternam.
+5. A partida termina depois de todas as pessoas terem sua vez; vence o time ou jogador com mais pontos.
+
+Esta é uma adaptação digital com cartas originais. Como a descrição e os palpites são falados, cada grupo deve usar conversa presencial ou uma chamada de voz/vídeo à parte. A carta sinalizada como proibida é descartada sem ponto como regra desta versão.
+
 ## Hospedagem
 
 O site e o servidor Socket.IO estão publicados juntos no Render, no plano Free. Após um período sem uso, o primeiro acesso pode levar cerca de um minuto para acordar o serviço. As salas ficam na memória do servidor; se o processo reiniciar, as salas abertas são encerradas.
@@ -50,4 +60,4 @@ O site ficará em `http://localhost:8000`. Para trocar a porta, use `npm start -
 ## Próximas evoluções
 
 - Persistir salas para sobreviver a reinicializações do servidor.
-- Implementar **Não Pode**.
+- Criar mais jogos e modos de sala.

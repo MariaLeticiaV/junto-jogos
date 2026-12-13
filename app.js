@@ -67,7 +67,9 @@ function renderNem(state) {
   document.querySelector('#nem-round').textContent = `${Math.min(nem.round, nem.totalRounds)}/${nem.totalRounds}`;
   document.querySelector('#nem-category').textContent = nem.question.category;
   document.querySelector('#nem-question-text').textContent = nem.question.text;
-  document.querySelector('#nem-message').textContent = nem.outcome || state.message;
+  document.querySelector('#nem-message').textContent = state.message;
+  document.querySelector('#nem-outcome').hidden = !nem.outcome;
+  document.querySelector('#nem-outcome-text').textContent = nem.outcome || '';
   const bidder = state.players.find(player => player.id === nem.bidderId);
   document.querySelector('#nem-current-bid').textContent = nem.currentBid === null
     ? 'Ainda não há palpites nesta rodada.'
@@ -90,7 +92,7 @@ function renderNem(state) {
   document.querySelector('#nem-scores').replaceChildren(...state.players.map(player => {
     const row = document.createElement('div'); row.className = `nem-score${nem.losers?.includes(player.id) ? ' is-nem-loser' : ''}`;
     const name = document.createElement('strong'); name.textContent = player.name;
-    const score = document.createElement('span'); score.textContent = `${player.cards} ${player.cards === 1 ? 'carta' : 'cartas'} · ${player.duckPoints} pontos de pato`;
+    const score = document.createElement('span'); score.textContent = `${player.cards} ${player.cards === 1 ? 'pato' : 'patos'}`;
     row.append(name, score);
     if (nem.losers?.includes(player.id)) { const badge = document.createElement('b'); badge.textContent = 'PATO DA MESA'; row.append(badge); }
     return row;

@@ -26,7 +26,7 @@ Se alguém perder a conexão ao alternar de aplicativo ou voltar ao navegador, o
 2. Compartilhe o código com a turma. A partida aceita de 2 a 10 pessoas e só começa quando quem criou a sala iniciar.
 3. Em cada uma das 10 rodadas, a pessoa da vez faz um palpite numérico maior que o anterior ou contesta com **Nem a Pato!**.
 4. Ao contestar, a resposta é revelada e a carta vai para quem perdeu o desafio. Quem contestou começa a rodada seguinte.
-5. No fim, quem tiver mais cartas perde; em caso de empate, desempata a soma dos pontos de pato.
+5. Cada carta vale 1 pato. No fim, quem tiver mais cartas perde; se houver empate na maior quantidade, todos os empatados perdem.
 
 A versão digital traz um conjunto inicial de perguntas próprias. As cartas físicas e os módulos avançados não estão incluídos ainda.
 

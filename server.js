@@ -42,7 +42,7 @@ function publicRoom(room) {
     game: room.game,
     hostId: room.hostId,
     status: room.status,
-    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, connected: p.connected, cards: room.nem?.scores.get(p.id)?.cards || 0, duckPoints: room.nem?.scores.get(p.id)?.duckPoints || 0 })),
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, connected: p.connected, cards: room.nem?.scores.get(p.id)?.cards || 0 })),
     level: room.level,
     maxLevel: room.maxLevel,
     lives: room.lives,
@@ -103,7 +103,7 @@ function startNemGame(room) {
     outcome: '',
     losers: []
   };
-  room.nem.scores = new Map([...room.players.keys()].map(id => [id, { cards: 0, duckPoints: 0 }]));
+  room.nem.scores = new Map([...room.players.keys()].map(id => [id, { cards: 0 }]));
   room.status = 'playing';
   room.message = 'Façam seus palpites em sentido horário.';
 }
@@ -119,10 +119,8 @@ function finishNemRound(room, challengerId) {
   const challenger = room.players.get(challengerId);
   const bidderWasTooHigh = previousBid > nem.question.answer;
   const cardOwnerId = bidderWasTooHigh ? nem.bidderId : challengerId;
-  const cardOwner = room.players.get(cardOwnerId);
   const score = nem.scores.get(cardOwnerId);
   score.cards += 1;
-  score.duckPoints += nem.question.duckPoints;
   nem.outcome = bidderWasTooHigh
     ? `${previousBidder.name} exagerou: a resposta era ${nem.question.answer}. A carta fica com ${previousBidder.name}.`
     : `${previousBid} estava dentro da resposta ${nem.question.answer}. A carta fica com ${challenger.name}.`;
@@ -130,11 +128,7 @@ function finishNemRound(room, challengerId) {
   if (nem.round > 10) {
     const scoreRows = [...room.players.entries()].map(([id, player]) => ({ id, name: player.name, ...nem.scores.get(id) }));
     const maxCards = Math.max(...scoreRows.map(row => row.cards));
-    let losers = scoreRows.filter(row => row.cards === maxCards);
-    if (losers.length > 1) {
-      const maxDuckPoints = Math.max(...losers.map(row => row.duckPoints));
-      losers = losers.filter(row => row.duckPoints === maxDuckPoints);
-    }
+    const losers = scoreRows.filter(row => row.cards === maxCards);
     nem.losers = losers.map(row => row.id);
     room.status = 'finished';
     room.message = `${losers.map(row => row.name).join(', ')} ${losers.length === 1 ? 'ficou' : 'ficaram'} com o pato!`;

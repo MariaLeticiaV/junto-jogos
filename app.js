@@ -120,11 +120,11 @@ function createRoomState(state) {
   document.querySelector('#lobby-view').hidden = state.status !== 'lobby';
   document.querySelector('#mind-view').hidden = state.game !== 'The Mind' || state.status === 'lobby';
   document.querySelector('#nem-view').hidden = state.game !== 'Nem a Pato' || state.status === 'lobby';
-  const maxPlayers = state.game === 'Nem a Pato' ? 10 : 4;
+  const maxPlayers = state.game === 'Nem a Pato' ? 10 : 6;
   document.querySelector('#player-count').textContent = `${state.players.length}/${maxPlayers}`;
   document.querySelector('#room-players').replaceChildren(...state.players.map((player, index) => {
     const row = document.createElement('div'); row.className = 'player-row';
-    const badge = document.createElement('span'); badge.className = 'player-badge'; badge.textContent = ['\u273f\uFE0E', '\u263A\uFE0E', '\u2726\uFE0E', '\u263B\uFE0E'][index];
+    const badge = document.createElement('span'); badge.className = 'player-badge'; badge.textContent = ['\u273f\uFE0E', '\u263A\uFE0E', '\u2726\uFE0E', '\u263B\uFE0E', '\u2727\uFE0E', '\u2606\uFE0E', '\u2667\uFE0E', '\u2662\uFE0E', '\u2664\uFE0E', '\u263C\uFE0E'][index];
     const name = document.createElement('span'); name.className = 'player-name'; name.textContent = player.name;
     row.append(badge, name);
     if (player.connected === false) { const status = document.createElement('span'); status.className = 'player-status'; status.textContent = 'RETOMANDO…'; row.append(status); }

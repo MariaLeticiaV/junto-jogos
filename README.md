@@ -9,10 +9,12 @@ Abra **[junto-jogos.onrender.com](https://junto-jogos.onrender.com)** em qualque
 ## Jogar The Mind
 
 1. Selecione **The Mind**, escolha um apelido e crie uma sala.
-2. Compartilhe o código de seis caracteres com 1 a 3 amigos. O código fica visível para todos na sala.
+2. Compartilhe o código de seis caracteres com até 5 amigos. O código fica visível para todos na sala.
 3. Cada pessoa abre o mesmo link, informa o próprio apelido e digita o código.
 4. Só quem criou a sala pode iniciar a partida. Cada pessoa recebe sua própria mão de cartas.
-5. Joguem as cartas em ordem crescente. Com 2 pessoas, são 12 níveis e 2 vidas iniciais; com 3, 10 níveis e 3 vidas; com 4, 8 níveis e 4 vidas.
+5. Joguem as cartas em ordem crescente. Com 2 pessoas, são 12 níveis e 2 vidas iniciais; com 3, 10 níveis e 3 vidas; com 4, 8 níveis e 4 vidas; com 5, 6 níveis e 5 vidas; com 6, 5 níveis e 5 vidas.
+
+O manual oficial é para 2 a 4 pessoas. Jogar com 5 ou 6 é uma adaptação do site; os níveis máximos foram ajustados e as vidas iniciais ficam limitadas a 5.
 
 Ao concluir os níveis 3, 6 e 9, o grupo ganha uma vida, até o limite de 5. Se alguém jogar uma carta fora de ordem, o grupo perde uma vida e descarta as cartas menores que ainda estavam nas mãos. A partida termina se as vidas acabarem.
 

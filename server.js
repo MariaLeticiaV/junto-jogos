@@ -210,7 +210,7 @@ io.on('connection', socket => {
     if (!playerName) return fail(socket, callback, 'Digite um apelido para entrar.');
     if (!room) return fail(socket, callback, 'Não encontrei uma sala com esse código.');
     if (room.status !== 'lobby') return fail(socket, callback, 'Essa partida já começou.');
-    const maxPlayers = room.game === 'Nem a Pato' ? 10 : 4;
+    const maxPlayers = room.game === 'Nem a Pato' ? 10 : 6;
     if (room.players.size >= maxPlayers) return fail(socket, callback, `Essa sala já está cheia (máximo ${maxPlayers} pessoas).`);
     if (socket.data.roomCode === roomCode) return fail(socket, callback, 'Você já está nessa sala.');
     leaveRoom(socket);
@@ -250,8 +250,8 @@ io.on('connection', socket => {
       return;
     }
     room.level = 1;
-    room.maxLevel = room.players.size === 2 ? 12 : room.players.size === 3 ? 10 : 8;
-    room.lives = room.players.size;
+    room.maxLevel = ({ 2: 12, 3: 10, 4: 8, 5: 6, 6: 5 })[room.players.size];
+    room.lives = Math.min(room.players.size, 5);
     room.notice = '';
     room.clearNoticeAfterRound = false;
     deal(room); publish(room);

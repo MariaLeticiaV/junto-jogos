@@ -30,7 +30,7 @@ Se alguém perder a conexão ao alternar de aplicativo ou voltar ao navegador, o
 4. Ao contestar, a resposta é revelada e a carta vai para quem perdeu o desafio. Quem contestou começa a rodada seguinte.
 5. Cada carta vale 1 pato. No fim, quem tiver mais cartas perde; se houver empate na maior quantidade, todos os empatados perdem.
 
-A versão digital traz 36 perguntas numéricas próprias, divididas entre animais, games, filmes, esportes, mundo e internet. Algumas trazem uma data ou referência para deixar claro quando o dado pode variar. As cartas físicas e os módulos avançados não estão incluídos ainda.
+A versão digital traz 48 perguntas numéricas próprias, divididas entre animais, games, filmes, esportes, mundo, internet e dinossauros. Algumas trazem uma data ou referência para deixar claro quando o dado pode variar. As cartas físicas e os módulos avançados não estão incluídos ainda.
 
 ## Hospedagem
 

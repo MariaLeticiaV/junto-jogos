@@ -8,6 +8,8 @@ module.exports = [
   { category: 'Animais', question: 'Quantos anos pode viver um elefante-africano na natureza?', answer: 65 },
   { category: 'Animais', question: 'Quantas espécies de pinguins são geralmente reconhecidas?', answer: 18 },
   { category: 'Animais', question: 'Quantos quilos pode pesar o coração de uma baleia-azul?', answer: 680 },
+  { category: 'Animais', question: 'Quantos metros pode alcançar o salto horizontal de um canguru adulto?', answer: 8 },
+  { category: 'Animais', question: 'Em média, quantas fraldas um recém-nascido usa por dia? Considere o meio da faixa de 8 a 12.', answer: 10 },
 
   // Games
   { category: 'Games', question: 'Quantos mapas jogáveis há em Among Us, incluindo The Fungle?', answer: 5 },
@@ -24,6 +26,7 @@ module.exports = [
   { category: 'Filmes', question: 'Quantos minutos dura Tubarão, de Steven Spielberg?', answer: 124 },
   { category: 'Filmes', question: 'Quantos minutos dura O Senhor dos Anéis: O Retorno do Rei na versão de cinema?', answer: 201 },
   { category: 'Filmes', question: 'Quantas estatuetas do Oscar ganhou Titanic?', answer: 11 },
+  { category: 'Filmes', question: 'Em quantos filmes do MCU Robert Downey Jr. interpretou Tony Stark/Homem de Ferro até 2019, contando a participação em O Incrível Hulk?', answer: 10 },
 
   // Esportes
   { category: 'Esportes', question: 'Quantas voltas tem o Grande Prêmio de Mônaco de Fórmula 1?', answer: 78 },
@@ -32,6 +35,8 @@ module.exports = [
   { category: 'Esportes', question: 'Quantas medalhas o Brasil conquistou nos Jogos Olímpicos de Paris 2024?', answer: 20 },
   { category: 'Esportes', question: 'Quantos quilômetros tem uma maratona olímpica?', answer: 42.195 },
   { category: 'Esportes', question: 'Quantos minutos dura uma partida de futebol, sem acréscimos nem prorrogação?', answer: 90 },
+  { category: 'Esportes', question: 'Um recorde mundial masculino de 50 m livre em piscina longa foi feito em 20,88 segundos. Qual foi a velocidade média, em km/h, arredondada para uma casa decimal?', answer: 8.6 },
+  { category: 'Esportes', question: 'Quantos esportes fizeram parte do programa dos Jogos Olímpicos de Paris 2024?', answer: 32 },
 
   // Mundo
   { category: 'Mundo', question: 'Segundo o Censo 2022, quantos milhões de habitantes tinha o Brasil? Arredonde para o milhão mais próximo.', answer: 203 },
@@ -40,6 +45,7 @@ module.exports = [
   { category: 'Mundo', question: 'Quantos quilômetros mede a Grande Muralha da China, somando todas as seções?', answer: 21196 },
   { category: 'Mundo', question: 'A que profundidade, em metros, fica aproximadamente o ponto mais profundo conhecido do oceano?', answer: 10935 },
   { category: 'Mundo', question: 'Qual foi a temperatura do ar mais alta reconhecida pela Organização Meteorológica Mundial, em °C?', answer: 56.7 },
+  { category: 'Mundo', question: 'Em que ano Barack Obama tomou posse como presidente dos Estados Unidos?', answer: 2009 },
 
   // Internet
   { category: 'Internet', question: 'Segundo o YouTube em 2019, quantas horas de vídeo eram enviadas à plataforma a cada minuto?', answer: 500 },
@@ -47,5 +53,13 @@ module.exports = [
   { category: 'Internet', question: 'Em que ano foi publicado o primeiro site da World Wide Web?', answer: 1991 },
   { category: 'Internet', question: 'Em que ano foi registrado o primeiro domínio .com, symbolics.com?', answer: 1985 },
   { category: 'Internet', question: 'Quantos caracteres podia ter uma publicação no Twitter antes do limite ser ampliado em 2017?', answer: 140 },
-  { category: 'Internet', question: 'Em que ano o Instagram foi lançado?', answer: 2010 }
+  { category: 'Internet', question: 'Em que ano o Instagram foi lançado?', answer: 2010 },
+
+  // Dinossauros
+  { category: 'Dinossauros', question: 'Quantos dentes tinha aproximadamente um Tyrannosaurus rex adulto?', answer: 60 },
+  { category: 'Dinossauros', question: 'Quantas vértebras havia no pescoço de um Brontossauro, segundo a carta?', answer: 15 },
+  { category: 'Dinossauros', question: 'Qual era o comprimento máximo aproximado do chifre de um Tricerátops, em centímetros?', answer: 115 },
+  { category: 'Dinossauros', question: 'Quantas espécies de dinossauros aparecem na trilogia original de Jurassic Park, segundo a carta?', answer: 16 },
+  { category: 'Dinossauros', question: 'Qual velocidade máxima, em km/h, a estimativa da carta atribui ao Compsognathus?', answer: 64 },
+  { category: 'Dinossauros', question: 'Qual era a envergadura estimada do Quetzalcoatlus, em metros?', answer: 11 }
 ];

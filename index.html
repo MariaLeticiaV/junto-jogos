@@ -81,16 +81,24 @@
       <div class="table-label hand-label">SUA MÃO <span>toque na menor carta para jogar</span></div><div class="my-hand" id="my-hand"></div>
     </section>
     <section id="nem-view" class="nem-view" hidden>
-      <div class="nem-round"><span>RODADA</span><strong id="nem-round">1/10</strong></div>
-      <div class="nem-question"><span id="nem-category"></span><p id="nem-question-text"></p></div>
-      <div class="nem-outcome" id="nem-outcome" hidden><small>RESULTADO DA RODADA ANTERIOR</small><span id="nem-outcome-text"></span></div>
-      <div class="nem-current-bid" id="nem-current-bid"></div>
-      <p class="mind-message" id="nem-message"></p>
-      <div class="nem-turn" id="nem-turn"></div>
-      <div class="nem-actions">
-        <form id="nem-bid-form"><label for="nem-guess" id="nem-guess-label">Seu palpite</label><div class="nem-input-row"><input id="nem-guess" type="number" min="1" step="1" inputmode="numeric" placeholder="Digite um número" required><button class="button button-primary" type="submit" id="nem-bid-button">Palpitar</button></div></form>
-        <button class="button button-secondary nem-challenge" id="nem-challenge" hidden>Nem a Pato!</button>
+      <div class="nem-play-view" id="nem-play-view">
+        <div class="nem-round"><span>RODADA</span><strong id="nem-round">1/10</strong></div>
+        <div class="nem-question"><span id="nem-category"></span><p id="nem-question-text"></p></div>
+        <div class="nem-outcome" id="nem-outcome" hidden><small>RESULTADO DA RODADA ANTERIOR</small><span id="nem-outcome-text"></span></div>
+        <div class="nem-current-bid" id="nem-current-bid"></div>
+        <p class="mind-message" id="nem-message"></p>
+        <div class="nem-turn" id="nem-turn"></div>
+        <div class="nem-actions">
+          <form id="nem-bid-form"><label for="nem-guess" id="nem-guess-label">Seu palpite</label><div class="nem-input-row"><input id="nem-guess" type="number" min="1" step="1" inputmode="numeric" placeholder="Digite um número" required><button class="button button-primary" type="submit" id="nem-bid-button">Palpitar</button></div></form>
+          <button class="button button-secondary nem-challenge" id="nem-challenge" hidden>Nem a Pato!</button>
+        </div>
       </div>
+      <article class="nem-result" id="nem-result" aria-live="polite" hidden>
+        <div class="nem-result-mark" aria-hidden="true">✳</div>
+        <span>FIM DE PARTIDA</span>
+        <h3 id="nem-result-title"></h3>
+        <p>As dez rodadas chegaram ao fim.</p>
+      </article>
       <div class="table-label">PLACAR · 1 CARTA = 1 PATO</div><div class="nem-scores" id="nem-scores"></div>
     </section>
     <button class="button button-secondary leave-room" id="leave-room">Sair da sala</button>

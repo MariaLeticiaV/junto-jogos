@@ -64,6 +64,17 @@ function openRoom(code) {
 function renderNem(state) {
   const nem = state.nem;
   if (!nem) return;
+  const finished = state.status === 'finished';
+  document.querySelector('#nem-play-view').hidden = finished;
+  document.querySelector('#nem-result').hidden = !finished;
+  if (finished) {
+    const losers = state.players.filter(player => nem.losers?.includes(player.id));
+    const names = losers.map(player => player.name);
+    const who = names.length < 2 ? names[0] || 'A turma' : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`;
+    document.querySelector('#nem-result-title').textContent = names.length === 1
+      ? `${who} é o Pato da Mesa!`
+      : `${who} são os Patos da Mesa!`;
+  }
   document.querySelector('#nem-round').textContent = `${Math.min(nem.round, nem.totalRounds)}/${nem.totalRounds}`;
   document.querySelector('#nem-category').textContent = nem.question.category;
   document.querySelector('#nem-question-text').textContent = nem.question.text;
@@ -152,7 +163,7 @@ function createRoomState(state) {
   }
   if (state.game === 'Nem a Pato' && state.status !== 'lobby') {
     renderNem(state);
-    if (state.status === 'finished') dialogMessage.textContent = state.message;
+    if (state.status === 'finished') dialogMessage.textContent = '';
   }
 }
 

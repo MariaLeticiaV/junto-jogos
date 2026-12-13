@@ -22,12 +22,25 @@ function clearRoomSession() {
   catch { /* Ignore unavailable browser storage. */ }
 }
 
-gameCards.forEach(card => card.addEventListener('click', () => {
+function selectGame(card) {
   gameCards.forEach(item => { item.classList.remove('selected'); item.setAttribute('aria-pressed', 'false'); });
   card.classList.add('selected'); card.setAttribute('aria-pressed', 'true');
   selectedGame = card.dataset.game;
   notice.textContent = '';
-}));
+}
+gameCards.forEach(card => {
+  card.addEventListener('click', event => {
+    if (event.target.closest('a')) return;
+    selectGame(card);
+  });
+  card.addEventListener('keydown', event => {
+    if (event.target.closest('a')) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      selectGame(card);
+    }
+  });
+});
 
 function getName() {
   const name = nickname.value.trim();

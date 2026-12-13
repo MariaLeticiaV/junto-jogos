@@ -40,10 +40,12 @@ function publicRoom(room) {
     status: room.status,
     players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, connected: p.connected })),
     level: room.level,
+    maxLevel: room.maxLevel,
     lives: room.lives,
     played: room.played,
     revealed: room.revealed,
-    message: room.message
+    message: room.message,
+    notice: room.notice
   };
 }
 function publish(room) {
@@ -88,7 +90,9 @@ function removePlayer(room, playerId) {
   if (room.players.size === 0) { rooms.delete(room.code); return; }
   if (room.status === 'playing') {
     room.status = 'lobby'; room.hands = new Map(); room.played = []; room.level = 1;
-    room.message = `${player.name} saiu. A rodada foi reiniciada.`;
+    room.notice = `${player.name} saiu. A rodada foi reiniciada.`;
+    room.clearNoticeAfterRound = true;
+    room.message = 'Aguardando quem criou a sala começar.';
   } else room.message = `${player.name} saiu da sala.`;
   publish(room);
 }
@@ -126,7 +130,7 @@ io.on('connection', socket => {
     const playerId = randomUUID();
     const playerToken = randomBytes(32).toString('base64url');
     const player = { id: playerId, token: playerToken, name: playerName, socketId: socket.id, connected: true };
-    const room = { code, game, hostId: playerId, players: new Map([[playerId, player]]), status: 'lobby', level: 1, lives: 0, played: [], revealed: [], hands: new Map(), message: 'Esperando a turma entrar.' };
+    const room = { code, game, hostId: playerId, players: new Map([[playerId, player]]), status: 'lobby', level: 1, maxLevel: 12, lives: 0, played: [], revealed: [], hands: new Map(), message: 'Esperando a turma entrar.', notice: '', clearNoticeAfterRound: false };
     rooms.set(code, room); socket.data.roomCode = code; socket.data.playerId = playerId; socket.join(code); publish(room);
     if (callback) callback({ ok: true, code, playerToken });
   });
@@ -167,7 +171,12 @@ io.on('connection', socket => {
     if (!room) return fail(socket, callback, 'Entre em uma sala primeiro.');
     if (room.hostId !== socket.data.playerId) return fail(socket, callback, 'Só quem criou a sala pode começar.');
     if (room.players.size < 2) return fail(socket, callback, 'Precisa de pelo menos 2 pessoas para jogar.');
-    room.level = 1; room.lives = room.players.size; deal(room); publish(room);
+    room.level = 1;
+    room.maxLevel = room.players.size === 2 ? 12 : room.players.size === 3 ? 10 : 8;
+    room.lives = room.players.size;
+    room.notice = '';
+    room.clearNoticeAfterRound = false;
+    deal(room); publish(room);
     if (callback) callback({ ok: true });
   });
 
@@ -192,8 +201,17 @@ io.on('connection', socket => {
     } else room.message = `${room.players.get(playerId)?.name || 'Alguém'} jogou ${value}.`;
     const roundDone = [...room.hands.values()].every(cards => cards.length === 0);
     if (room.status === 'playing' && roundDone) {
-      if (room.level >= 12) { room.status = 'won'; room.message = 'Mente coletiva desbloqueada! Vocês venceram!'; }
-      else { room.level += 1; deal(room); room.message = `Nível ${room.level} iniciado!`; }
+      const completedLevel = room.level;
+      const earnedLife = [3, 6, 9].includes(completedLevel) && room.lives < 5;
+      if (earnedLife) room.lives += 1;
+      if (room.clearNoticeAfterRound) { room.notice = ''; room.clearNoticeAfterRound = false; }
+      if (completedLevel >= room.maxLevel) { room.status = 'won'; room.message = 'Mente coletiva desbloqueada! Vocês venceram!'; }
+      else {
+        room.level += 1;
+        deal(room);
+        const reward = earnedLife ? ' Vida extra!' : '';
+        room.message = `Nível ${room.level} iniciado!${reward}`;
+      }
     }
     publish(room); if (callback) callback({ ok: true });
   });

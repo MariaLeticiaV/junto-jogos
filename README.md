@@ -12,7 +12,11 @@ Abra **[junto-jogos.onrender.com](https://junto-jogos.onrender.com)** em qualque
 2. Compartilhe o código de seis caracteres com 1 a 3 amigos. O código fica visível para todos na sala.
 3. Cada pessoa abre o mesmo link, informa o próprio apelido e digita o código.
 4. Só quem criou a sala pode iniciar a partida. Cada pessoa recebe sua própria mão de cartas.
-5. Joguem as cartas em ordem crescente. Há níveis de 1 a 12 e uma vida por pessoa no início.
+5. Joguem as cartas em ordem crescente. Com 2 pessoas, são 12 níveis e 2 vidas iniciais; com 3, 10 níveis e 3 vidas; com 4, 8 níveis e 4 vidas.
+
+Ao concluir os níveis 3, 6 e 9, o grupo ganha uma vida, até o limite de 5. Se alguém jogar uma carta fora de ordem, o grupo perde uma vida e descarta as cartas menores que ainda estavam nas mãos. A partida termina se as vidas acabarem.
+
+Se alguém sair durante uma partida, a rodada volta ao início e o aviso sobre a saída desaparece quando a primeira rodada após o reinício for concluída.
 
 Se alguém perder a conexão ao alternar de aplicativo ou voltar ao navegador, o jogo tenta retomar a sala e preservar a mão por até cinco minutos. O botão **Sair da sala** encerra a participação imediatamente.
 

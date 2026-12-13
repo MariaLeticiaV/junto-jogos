@@ -68,7 +68,7 @@ function createRoomState(state) {
   const isHost = state.myPlayerId === state.hostId;
   start.hidden = !isHost;
   document.querySelector('#host-hint').textContent = isHost ? (state.players.length < 2 ? 'Espere mais alguém entrar para começar.' : 'Sua turma está pronta?') : 'Aguardando quem criou a sala começar.';
-  if (state.status === 'lobby') dialogMessage.textContent = state.message;
+  dialogMessage.textContent = state.notice || (state.status === 'lobby' ? state.message : '');
   if (state.status !== 'lobby') {
     document.querySelector('#mind-level').textContent = state.level;
     document.querySelector('#mind-lives').textContent = '\u2665\uFE0E'.repeat(Math.max(0, state.lives)) || '—';

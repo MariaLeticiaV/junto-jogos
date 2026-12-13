@@ -1,33 +1,51 @@
-// Perguntas próprias para a versão digital; respostas inteiras e estáveis.
+// Perguntas numéricas próprias para a versão digital do Nem a Pato.
+// Estimativas e dados variáveis trazem contexto na própria pergunta.
 module.exports = [
-  { category: 'Curiosidades', question: 'Quantos lados tem um octógono?', answer: 8 },
-  { category: 'Tempo', question: 'Quantos minutos há em um dia?', answer: 1440 },
-  { category: 'Espaço', question: 'Quantos planetas existem no Sistema Solar?', answer: 8 },
-  { category: 'Corpo humano', question: 'Quantos ossos tem, em média, um adulto?', answer: 206 },
-  { category: 'Esportes', question: 'Quantos quilômetros tem uma maratona oficial?', answer: 42 },
-  { category: 'Música', question: 'Quantas teclas tem um piano padrão?', answer: 88 },
-  { category: 'Matemática', question: 'Quantas casas há em um tabuleiro de xadrez?', answer: 64 },
-  { category: 'Natureza', question: 'Quantas pernas tem uma aranha?', answer: 8 },
-  { category: 'Brasil', question: 'Quantas unidades federativas tem o Brasil?', answer: 27 },
-  { category: 'Geografia', question: 'Quantos metros tem aproximadamente o Monte Everest de altura?', answer: 8849 },
-  { category: 'Tempo', question: 'Quantos segundos há em uma hora?', answer: 3600 },
-  { category: 'Jogos', question: 'Quantas cartas tem um baralho comum sem curingas?', answer: 52 },
-  { category: 'Ciência', question: 'Quantos centímetros há em um metro?', answer: 100 },
-  { category: 'Símbolos', question: 'Quantos anéis há no símbolo olímpico?', answer: 5 },
-  { category: 'Geometria', question: 'Quantos lados tem um dodecágono?', answer: 12 },
-  { category: 'Tempo', question: 'Quantos dias tem um ano bissexto?', answer: 366 },
-  { category: 'Geografia', question: 'Quantos quilômetros tem aproximadamente a circunferência da Terra no Equador?', answer: 40075 },
-  { category: 'Espaço', question: 'Quantos satélites naturais tem a Terra?', answer: 1 },
-  { category: 'Alfabeto', question: 'Quantas letras tem o alfabeto português atual?', answer: 26 },
-  { category: 'Geometria', question: 'Quantos lados tem um hexágono?', answer: 6 },
-  { category: 'Espaço', question: 'Qual é a distância média da Terra à Lua, em quilômetros?', answer: 384400 },
-  { category: 'Tempo', question: 'Quantos anos há em um século?', answer: 100 },
-  { category: 'Música', question: 'Quantas cordas tem um violão tradicional?', answer: 6 },
-  { category: 'Matemática', question: 'Quantos graus tem um ângulo reto?', answer: 90 },
-  { category: 'Corpo humano', question: 'Quantos dentes permanentes costuma ter um adulto, incluindo os sisos?', answer: 32 },
-  { category: 'Esportes', question: 'Quantos jogadores de cada equipe ficam em campo no início de uma partida de futebol?', answer: 11 },
-  { category: 'Natureza', question: 'Quantas patas tem um caranguejo típico?', answer: 10 },
-  { category: 'Matemática', question: 'Quantos graus tem uma volta completa?', answer: 360 },
-  { category: 'Geografia', question: 'Quantos estados tem os Estados Unidos?', answer: 50 },
-  { category: 'Astronomia', question: 'Quantas constelações oficiais existem na esfera celeste?', answer: 88 }
+  // Animais
+  { category: 'Animais', question: 'A que velocidade, em km/h, um guepardo pode chegar em uma corrida curta?', answer: 100 },
+  { category: 'Animais', question: 'Quantas toneladas pesa, em média, uma baleia-azul adulta?', answer: 160 },
+  { category: 'Animais', question: 'A quantos km/h pode chegar o mergulho de um falcão-peregrino?', answer: 320 },
+  { category: 'Animais', question: 'Quantos anos pode viver um elefante-africano na natureza?', answer: 65 },
+  { category: 'Animais', question: 'Quantas espécies de pinguins são geralmente reconhecidas?', answer: 18 },
+  { category: 'Animais', question: 'Quantos quilos pode pesar o coração de uma baleia-azul?', answer: 680 },
+
+  // Games
+  { category: 'Games', question: 'Quantos mapas jogáveis há em Among Us, incluindo The Fungle?', answer: 5 },
+  { category: 'Games', question: 'Quantas espécies de Pokémon havia ao fim da 9ª geração, com a Pokédex de Paldea completa?', answer: 1025 },
+  { category: 'Games', question: 'Quantas pistas tem Mario Kart 8 Deluxe com todas as pistas extras lançadas?', answer: 96 },
+  { category: 'Games', question: 'Em que ano foi lançado o primeiro Super Mario Bros., no Japão?', answer: 1985 },
+  { category: 'Games', question: 'Qual é a altura máxima do mundo no Minecraft, em blocos, nas versões atuais?', answer: 384 },
+  { category: 'Games', question: 'Em que ano o primeiro Tetris foi criado?', answer: 1984 },
+
+  // Filmes
+  { category: 'Filmes', question: 'Quantos minutos dura Titanic, na versão de cinema?', answer: 195 },
+  { category: 'Filmes', question: 'Quantos minutos dura Vingadores: Ultimato?', answer: 181 },
+  { category: 'Filmes', question: 'Qual foi o orçamento estimado de Avatar (2009), em milhões de dólares?', answer: 237 },
+  { category: 'Filmes', question: 'Quantos minutos dura Tubarão, de Steven Spielberg?', answer: 124 },
+  { category: 'Filmes', question: 'Quantos minutos dura O Senhor dos Anéis: O Retorno do Rei na versão de cinema?', answer: 201 },
+  { category: 'Filmes', question: 'Quantas estatuetas do Oscar ganhou Titanic?', answer: 11 },
+
+  // Esportes
+  { category: 'Esportes', question: 'Quantas voltas tem o Grande Prêmio de Mônaco de Fórmula 1?', answer: 78 },
+  { category: 'Esportes', question: 'Qual é o peso máximo permitido para uma bola oficial de boliche, em quilos?', answer: 7.26 },
+  { category: 'Esportes', question: 'Quantos metros de altura tem o aro de basquete na NBA?', answer: 3.05 },
+  { category: 'Esportes', question: 'Quantas medalhas o Brasil conquistou nos Jogos Olímpicos de Paris 2024?', answer: 20 },
+  { category: 'Esportes', question: 'Quantos quilômetros tem uma maratona olímpica?', answer: 42.195 },
+  { category: 'Esportes', question: 'Quantos minutos dura uma partida de futebol, sem acréscimos nem prorrogação?', answer: 90 },
+
+  // Mundo
+  { category: 'Mundo', question: 'Segundo o Censo 2022, quantos milhões de habitantes tinha o Brasil? Arredonde para o milhão mais próximo.', answer: 203 },
+  { category: 'Mundo', question: 'Qual é a altura da Torre Eiffel com as antenas, em metros?', answer: 330 },
+  { category: 'Mundo', question: 'Quantos quilômetros quadrados tem aproximadamente o deserto do Saara?', answer: 9200000 },
+  { category: 'Mundo', question: 'Quantos quilômetros mede a Grande Muralha da China, somando todas as seções?', answer: 21196 },
+  { category: 'Mundo', question: 'A que profundidade, em metros, fica aproximadamente o ponto mais profundo conhecido do oceano?', answer: 10935 },
+  { category: 'Mundo', question: 'Qual foi a temperatura do ar mais alta reconhecida pela Organização Meteorológica Mundial, em °C?', answer: 56.7 },
+
+  // Internet
+  { category: 'Internet', question: 'Segundo o YouTube em 2019, quantas horas de vídeo eram enviadas à plataforma a cada minuto?', answer: 500 },
+  { category: 'Internet', question: 'Quantos segundos dura Me at the zoo, o primeiro vídeo enviado ao YouTube?', answer: 19 },
+  { category: 'Internet', question: 'Em que ano foi publicado o primeiro site da World Wide Web?', answer: 1991 },
+  { category: 'Internet', question: 'Em que ano foi registrado o primeiro domínio .com, symbolics.com?', answer: 1985 },
+  { category: 'Internet', question: 'Quantos caracteres podia ter uma publicação no Twitter antes do limite ser ampliado em 2017?', answer: 140 },
+  { category: 'Internet', question: 'Em que ano o Instagram foi lançado?', answer: 2010 }
 ];

@@ -1,7 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomInt } = require('node:crypto');
+const { randomInt, randomBytes, randomUUID } = require('node:crypto');
 const { Server } = require('socket.io');
 
 const root = __dirname;
@@ -38,7 +38,7 @@ function publicRoom(room) {
     game: room.game,
     hostId: room.hostId,
     status: room.status,
-    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name })),
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, connected: p.connected })),
     level: room.level,
     lives: room.lives,
     played: room.played,
@@ -49,7 +49,9 @@ function publicRoom(room) {
 function publish(room) {
   const state = publicRoom(room);
   for (const player of room.players.values()) {
-    io.to(player.id).emit('roomState', { ...state, hand: room.hands.get(player.id) || [] });
+    if (player.connected && player.socketId) {
+      io.to(player.socketId).emit('roomState', { ...state, hand: room.hands.get(player.id) || [], myPlayerId: player.id });
+    }
   }
 }
 function deal(room) {
@@ -70,21 +72,47 @@ function fail(socket, callback, message) {
   if (typeof callback === 'function') callback({ ok: false, error: message });
   else socket.emit('notice', message);
 }
+function removePlayer(room, playerId) {
+  const player = room.players.get(playerId);
+  if (!player) return;
+  clearTimeout(player.disconnectTimer);
+  room.players.delete(playerId);
+  room.hands?.delete(playerId);
+  if (room.hostId === playerId) {
+    for (const remaining of room.players.values()) {
+      if (remaining.connected && remaining.socketId) io.to(remaining.socketId).emit('roomClosed', 'Quem criou a sala saiu. Crie uma nova sala para continuar.');
+    }
+    rooms.delete(room.code);
+    return;
+  }
+  if (room.players.size === 0) { rooms.delete(room.code); return; }
+  if (room.status === 'playing') {
+    room.status = 'lobby'; room.hands = new Map(); room.played = []; room.level = 1;
+    room.message = `${player.name} saiu. A rodada foi reiniciada.`;
+  } else room.message = `${player.name} saiu da sala.`;
+  publish(room);
+}
 function leaveRoom(socket) {
   const code = socket.data.roomCode;
   if (!code) return;
   const room = rooms.get(code);
+  const playerId = socket.data.playerId;
   socket.data.roomCode = null;
+  socket.data.playerId = null;
   socket.leave(code);
-  if (!room) return;
-  room.players.delete(socket.id);
-  room.hands?.delete(socket.id);
-  if (room.players.size === 0) { rooms.delete(code); return; }
-  if (room.hostId === socket.id) room.hostId = room.players.keys().next().value;
-  if (room.status === 'playing') {
-    room.status = 'lobby'; room.hands = new Map(); room.played = []; room.level = 1;
-    room.message = 'Uma pessoa saiu. A rodada foi reiniciada.';
-  }
+  if (room) removePlayer(room, playerId);
+}
+function markDisconnected(socket) {
+  const room = rooms.get(socket.data.roomCode);
+  const player = room?.players.get(socket.data.playerId);
+  if (!room || !player || player.socketId !== socket.id) return;
+  player.connected = false;
+  player.socketId = null;
+  room.message = `${player.name} perdeu a conexão. Aguardando retorno…`;
+  player.disconnectTimer = setTimeout(() => {
+    if (room.players.get(player.id) === player && !player.connected) removePlayer(room, player.id);
+  }, 5 * 60 * 1000);
+  player.disconnectTimer.unref?.();
   publish(room);
 }
 
@@ -95,9 +123,12 @@ io.on('connection', socket => {
     if (game !== 'The Mind') return fail(socket, callback, 'Nesta primeira versão, The Mind é o jogo disponível.');
     leaveRoom(socket);
     const code = newCode();
-    const room = { code, game, hostId: socket.id, players: new Map([[socket.id, { id: socket.id, name: playerName }]]), status: 'lobby', level: 1, lives: 0, played: [], revealed: [], hands: new Map(), message: 'Esperando a turma entrar.' };
-    rooms.set(code, room); socket.data.roomCode = code; socket.join(code); publish(room);
-    if (callback) callback({ ok: true, code });
+    const playerId = randomUUID();
+    const playerToken = randomBytes(32).toString('base64url');
+    const player = { id: playerId, token: playerToken, name: playerName, socketId: socket.id, connected: true };
+    const room = { code, game, hostId: playerId, players: new Map([[playerId, player]]), status: 'lobby', level: 1, lives: 0, played: [], revealed: [], hands: new Map(), message: 'Esperando a turma entrar.' };
+    rooms.set(code, room); socket.data.roomCode = code; socket.data.playerId = playerId; socket.join(code); publish(room);
+    if (callback) callback({ ok: true, code, playerToken });
   });
 
   socket.on('joinRoom', ({ name, code } = {}, callback) => {
@@ -106,22 +137,43 @@ io.on('connection', socket => {
     if (!room) return fail(socket, callback, 'Não encontrei uma sala com esse código.');
     if (room.status !== 'lobby') return fail(socket, callback, 'Essa partida já começou.');
     if (room.players.size >= 4) return fail(socket, callback, 'Essa sala já está cheia (máximo 4 pessoas).');
+    if (socket.data.roomCode === roomCode) return fail(socket, callback, 'Você já está nessa sala.');
     leaveRoom(socket);
-    room.players.set(socket.id, { id: socket.id, name: playerName }); socket.data.roomCode = roomCode; socket.join(roomCode);
-    publish(room); if (callback) callback({ ok: true, code: roomCode });
+    const playerId = randomUUID();
+    const playerToken = randomBytes(32).toString('base64url');
+    room.players.set(playerId, { id: playerId, token: playerToken, name: playerName, socketId: socket.id, connected: true });
+    socket.data.roomCode = roomCode; socket.data.playerId = playerId; socket.join(roomCode);
+    publish(room); if (callback) callback({ ok: true, code: roomCode, playerToken });
+  });
+
+  socket.on('resumeRoom', ({ code, playerToken } = {}, callback) => {
+    const roomCode = String(code || '').toUpperCase().trim();
+    const room = rooms.get(roomCode);
+    const token = String(playerToken || '');
+    const player = room && [...room.players.values()].find(candidate => candidate.token === token);
+    if (!room || !player) return fail(socket, callback, 'Essa sala não está mais disponível. Crie ou entre em uma sala novamente.');
+    clearTimeout(player.disconnectTimer);
+    const previousSocketId = player.socketId;
+    player.socketId = socket.id; player.connected = true;
+    socket.data.roomCode = roomCode; socket.data.playerId = player.id; socket.join(roomCode);
+    if (previousSocketId && previousSocketId !== socket.id) io.sockets.sockets.get(previousSocketId)?.disconnect(true);
+    room.message = `${player.name} voltou para a sala.`;
+    publish(room);
+    if (callback) callback({ ok: true, code: roomCode });
   });
 
   socket.on('startGame', callback => {
     const room = rooms.get(socket.data.roomCode);
     if (!room) return fail(socket, callback, 'Entre em uma sala primeiro.');
-    if (room.hostId !== socket.id) return fail(socket, callback, 'Só quem criou a sala pode começar.');
+    if (room.hostId !== socket.data.playerId) return fail(socket, callback, 'Só quem criou a sala pode começar.');
     if (room.players.size < 2) return fail(socket, callback, 'Precisa de pelo menos 2 pessoas para jogar.');
     room.level = 1; room.lives = room.players.size; deal(room); publish(room);
     if (callback) callback({ ok: true });
   });
 
   socket.on('playCard', ({ card } = {}, callback) => {
-    const room = rooms.get(socket.data.roomCode); const hand = room?.hands.get(socket.id); const value = Number(card);
+    const playerId = socket.data.playerId;
+    const room = rooms.get(socket.data.roomCode); const hand = room?.hands.get(playerId); const value = Number(card);
     if (!room || room.status !== 'playing') return fail(socket, callback, 'A rodada não está ativa.');
     if (!Number.isInteger(value) || !hand?.includes(value)) return fail(socket, callback, 'Essa carta não está na sua mão.');
     hand.splice(hand.indexOf(value), 1); room.played.push(value); room.played.sort((a, b) => a - b);
@@ -137,7 +189,7 @@ io.on('connection', socket => {
       room.lives -= 1; room.revealed.push(...wrongCards); room.revealed.sort((a, b) => a - b);
       room.message = `Ops! ${wrongCards.sort((a, b) => a - b).join(', ')} ainda estavam nas mãos. Perderam uma vida.`;
       if (room.lives <= 0) { room.status = 'lost'; room.message = 'As vidas acabaram. Tentem outra vez!'; }
-    } else room.message = `${room.players.get(socket.id)?.name || 'Alguém'} jogou ${value}.`;
+    } else room.message = `${room.players.get(playerId)?.name || 'Alguém'} jogou ${value}.`;
     const roundDone = [...room.hands.values()].every(cards => cards.length === 0);
     if (room.status === 'playing' && roundDone) {
       if (room.level >= 12) { room.status = 'won'; room.message = 'Mente coletiva desbloqueada! Vocês venceram!'; }
@@ -147,7 +199,7 @@ io.on('connection', socket => {
   });
 
   socket.on('leaveRoom', () => leaveRoom(socket));
-  socket.on('disconnect', () => leaveRoom(socket));
+  socket.on('disconnect', () => markDisconnected(socket));
 });
 
 const port = Number(process.env.PORT || process.argv[2] || 8000);

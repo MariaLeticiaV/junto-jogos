@@ -7,6 +7,20 @@ const dialog = document.querySelector('#room-dialog');
 const dialogMessage = document.querySelector('#dialog-message');
 let selectedGame = 'Não Pode';
 let roomState = null;
+const roomSessionKey = 'junto-room-session';
+
+function saveRoomSession({ code, playerToken }, name) {
+  try { localStorage.setItem(roomSessionKey, JSON.stringify({ code, playerToken, name })); }
+  catch { /* The active connection still works if browser storage is unavailable. */ }
+}
+function readRoomSession() {
+  try { return JSON.parse(localStorage.getItem(roomSessionKey) || 'null'); }
+  catch { return null; }
+}
+function clearRoomSession() {
+  try { localStorage.removeItem(roomSessionKey); }
+  catch { /* Ignore unavailable browser storage. */ }
+}
 
 gameCards.forEach(card => card.addEventListener('click', () => {
   gameCards.forEach(item => { item.classList.remove('selected'); item.setAttribute('aria-pressed', 'false'); });
@@ -43,20 +57,21 @@ function createRoomState(state) {
   document.querySelector('#player-count').textContent = `${state.players.length}/4`;
   document.querySelector('#room-players').replaceChildren(...state.players.map((player, index) => {
     const row = document.createElement('div'); row.className = 'player-row';
-    const badge = document.createElement('span'); badge.className = 'player-badge'; badge.textContent = ['✿', '☺', '✦', '☻'][index];
+    const badge = document.createElement('span'); badge.className = 'player-badge'; badge.textContent = ['\u273f\uFE0E', '\u263A\uFE0E', '\u2726\uFE0E', '\u263B\uFE0E'][index];
     const name = document.createElement('span'); name.className = 'player-name'; name.textContent = player.name;
     row.append(badge, name);
+    if (player.connected === false) { const status = document.createElement('span'); status.className = 'player-status'; status.textContent = 'RETOMANDO…'; row.append(status); }
     if (player.id === state.hostId) { const host = document.createElement('span'); host.className = 'host-tag'; host.textContent = 'ANFITRIÃO'; row.append(host); }
     return row;
   }));
   const start = document.querySelector('#start-game');
-  const isHost = socket.id === state.hostId;
+  const isHost = state.myPlayerId === state.hostId;
   start.hidden = !isHost;
   document.querySelector('#host-hint').textContent = isHost ? (state.players.length < 2 ? 'Espere mais alguém entrar para começar.' : 'Sua turma está pronta?') : 'Aguardando quem criou a sala começar.';
   if (state.status === 'lobby') dialogMessage.textContent = state.message;
   if (state.status !== 'lobby') {
     document.querySelector('#mind-level').textContent = state.level;
-    document.querySelector('#mind-lives').textContent = '♥'.repeat(Math.max(0, state.lives)) || '—';
+    document.querySelector('#mind-lives').textContent = '\u2665\uFE0E'.repeat(Math.max(0, state.lives)) || '—';
     document.querySelector('#mind-count').textContent = state.players.length;
     document.querySelector('#mind-message').textContent = state.message;
     document.querySelector('#played-cards').replaceChildren(...state.played.map(card => {
@@ -75,14 +90,37 @@ function createRoomState(state) {
 
 socket.on('roomState', createRoomState);
 socket.on('notice', showRoomError);
-socket.on('disconnect', () => { if (dialog.open) dialogMessage.textContent = 'Conexão perdida. Atualize a página para voltar a jogar.'; });
-socket.on('connect', () => { if (roomState && dialog.open) dialogMessage.textContent = 'Conexão restabelecida. Se necessário, entre na sala novamente.'; });
+socket.on('roomClosed', message => {
+  clearRoomSession(); roomState = null;
+  document.querySelector('#lobby-view').hidden = true;
+  document.querySelector('#mind-view').hidden = true;
+  if (dialog.open) dialogMessage.textContent = message;
+  else notice.textContent = message;
+});
+socket.on('disconnect', () => { if (dialog.open) dialogMessage.textContent = 'Conexão interrompida. Tentando voltar à sala…'; });
+socket.on('connect', () => {
+  const session = readRoomSession();
+  if (!session?.code || !session?.playerToken) return;
+  socket.emit('resumeRoom', { code: session.code, playerToken: session.playerToken }, result => {
+    if (!result?.ok) {
+      clearRoomSession(); roomState = null;
+      if (dialog.open) dialogMessage.textContent = result?.error || 'Não foi possível retomar esta sala.';
+      else notice.textContent = result?.error || 'Não foi possível retomar esta sala.';
+      return;
+    }
+    if (!nickname.value && session.name) nickname.value = session.name;
+    openRoom(result.code);
+  });
+});
+socket.on('connect_error', () => { if (dialog.open) dialogMessage.textContent = 'Sem conexão. Tentando novamente…'; });
 
 document.querySelector('#create-room').addEventListener('click', () => {
   const name = getName(); if (!name) return;
   if (selectedGame !== 'The Mind') { notice.textContent = 'Esse jogo ainda está chegando. The Mind é o primeiro disponível para jogar.'; return; }
+  clearRoomSession();
   socket.emit('createRoom', { name, game: selectedGame }, result => {
     if (!result?.ok) return showRoomError(result?.error || 'Não foi possível criar a sala.');
+    saveRoomSession(result, name);
     openRoom(result.code);
   });
 });
@@ -91,8 +129,10 @@ document.querySelector('#join-room').addEventListener('click', () => {
   const name = getName(); if (!name) return;
   const code = codeInput.value.trim().toUpperCase();
   if (code.length !== 6) { codeInput.focus(); notice.textContent = 'O código da sala tem 6 caracteres.'; return; }
+  clearRoomSession();
   socket.emit('joinRoom', { name, code }, result => {
     if (!result?.ok) return showRoomError(result?.error || 'Não foi possível entrar nessa sala.');
+    saveRoomSession(result, name);
     openRoom(result.code);
   });
 });
@@ -105,7 +145,7 @@ document.querySelector('#copy-code').addEventListener('click', async event => {
   try { await navigator.clipboard.writeText(code); dialogMessage.textContent = 'Código copiado! Manda pra sua turma.'; }
   catch { dialogMessage.textContent = `Compartilhe este código: ${code}`; }
 });
-function exitRoom() { socket.emit('leaveRoom'); roomState = null; dialog.close(); }
+function exitRoom() { clearRoomSession(); socket.emit('leaveRoom'); roomState = null; dialog.close(); }
 document.querySelector('#leave-room').addEventListener('click', exitRoom);
 document.querySelector('#close-dialog').addEventListener('click', exitRoom);
 dialog.addEventListener('click', event => { if (event.target === dialog) exitRoom(); });

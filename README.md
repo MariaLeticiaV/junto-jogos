@@ -1,37 +1,38 @@
 # Junto
 
-Protótipo mobile-first de uma coleção de jogos para jogar em grupo. O primeiro jogo jogável é **The Mind**, com salas em tempo real.
+Jogos rápidos para curtir com a sua turma, feitos para funcionar bem no celular.
 
-## Preparar e iniciar
+## Acessar o jogo
 
-É necessário ter Node.js instalado. Na primeira execução, instale a dependência e inicie o servidor:
+Abra **[junto-jogos.onrender.com](https://junto-jogos.onrender.com)** em qualquer celular ou computador. Não é preciso instalar nada nem estar na mesma rede Wi-Fi.
+
+## Jogar The Mind
+
+1. Selecione **The Mind**, escolha um apelido e crie uma sala.
+2. Compartilhe o código de seis caracteres com 1 a 3 amigos. O código fica visível para todos na sala.
+3. Cada pessoa abre o mesmo link, informa o próprio apelido e digita o código.
+4. Só quem criou a sala pode iniciar a partida. Cada pessoa recebe sua própria mão de cartas.
+5. Joguem as cartas em ordem crescente. Há níveis de 1 a 12 e uma vida por pessoa no início.
+
+Se alguém perder a conexão ao alternar de aplicativo ou voltar ao navegador, o jogo tenta retomar a sala e preservar a mão por até cinco minutos. O botão **Sair da sala** encerra a participação imediatamente.
+
+## Hospedagem
+
+O site e o servidor Socket.IO estão publicados juntos no Render, no plano Free. Após um período sem uso, o primeiro acesso pode levar cerca de um minuto para acordar o serviço. As salas ficam na memória do servidor; se o processo reiniciar, as salas abertas são encerradas.
+
+## Desenvolvimento local
+
+É necessário ter Node.js instalado. Na primeira execução, instale as dependências e inicie o servidor:
 
 ```powershell
 npm install
 npm start
 ```
 
-O site fica em `http://localhost:8000`. Se essa porta já estiver ocupada, rode `npm start -- 8001` e use a porta 8001.
-
-## Hospedar para jogar de qualquer lugar
-
-O arquivo `render.yaml` prepara um único serviço público no Render: ele entrega o site e mantém as salas Socket.IO no mesmo endereço. O plano configurado é o Free. Para publicar, conecte um repositório GitHub à conta Render e crie o serviço a partir do Blueprint deste arquivo. O Render fornece um endereço HTTPS público para compartilhar com a turma.
-
-No plano Free, o serviço pode dormir após 15 minutos sem tráfego e levar cerca de um minuto para despertar. As salas vivem na memória do servidor e são encerradas se o processo reiniciar. Esta versão ainda não persiste partidas entre reinícios nem tem reconexão de jogadores.
-
-## Jogar The Mind
-
-1. Em um aparelho, selecione The Mind, digite um apelido e crie a sala.
-2. Compartilhe o código de seis caracteres com 1 a 3 amigos.
-3. Cada amigo abre o mesmo endereço, digita seu apelido e o código da sala.
-4. O anfitrião começa quando houver pelo menos duas pessoas. Cada celular recebe apenas as cartas daquele jogador.
-5. Joguem em ordem crescente. Há níveis progressivos de 1 a 12 e uma vida por pessoa no início.
-
-O servidor embaralha e distribui as cartas, valida jogadas e publica somente o estado público da mesa e a mão individual de cada jogador. As salas ficam na memória do processo; reiniciar o servidor encerra as salas abertas. Este protótipo é para pessoas na mesma rede local; para jogar de redes diferentes, o servidor precisará ser publicado na internet.
+O site ficará em `http://localhost:8000`. Para trocar a porta, use `npm start -- 8001`.
 
 ## Próximas evoluções
 
-- Reconexão à sala depois de atualizar a página.
-- Regras completas e opções do The Mind.
-- Salas públicas na internet e persistência.
-- Implementar Não Pode e Nem a Pato na mesma estrutura de salas.
+- Persistir salas para sobreviver a reinicializações do servidor.
+- Completar regras e opções do The Mind.
+- Implementar **Não Pode** e **Nem a Pato**.

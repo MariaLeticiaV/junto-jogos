@@ -161,21 +161,25 @@ function resolveNoPodeCard(room, actorId, kind) {
   drawNoPodeCard(game);
 }
 function startNoPodeGame(room) {
-  const order = shuffle([...room.players.keys()]);
+  const firstPass = shuffle([...room.players.keys()]);
+  let secondPass;
+  do { secondPass = shuffle([...room.players.keys()]); }
+  while (secondPass[0] === firstPass[firstPass.length - 1]);
+  const order = [...firstPass, ...secondPass];
   const teams = room.players.size >= 4 ? new Map([
-    ['A', { name: 'Time A', playerIds: order.filter((_, index) => index % 2 === 0) }],
-    ['B', { name: 'Time B', playerIds: order.filter((_, index) => index % 2 === 1) }]
+    ['A', { name: 'Time A', playerIds: firstPass.filter((_, index) => index % 2 === 0) }],
+    ['B', { name: 'Time B', playerIds: firstPass.filter((_, index) => index % 2 === 1) }]
   ]) : null;
   const teamByPlayer = new Map();
   if (teams) for (const [id, team] of teams) for (const playerId of team.playerIds) teamByPlayer.set(playerId, id);
   room.noPode = {
     mode: teams ? 'teams' : 'free', order, turnIndex: 0, totalTurns: order.length,
     teams, teamByPlayer, teamScores: new Map([['A', 0], ['B', 0]]),
-    scores: new Map(order.map(id => [id, 0])), deck: shuffle(noPodeCards.map((_, index) => index)),
+    scores: new Map(firstPass.map(id => [id, 0])), deck: shuffle(noPodeCards.map((_, index) => index)),
     card: null, deadlineAt: null, timer: null, message: ''
   };
   room.status = 'playing';
-  room.message = teams ? 'Cada pessoa terá uma vez para descrever.' : 'Modo todos contra o passador: os outros dois tentam adivinhar.';
+  room.message = teams ? 'Cada pessoa terá duas vezes para descrever, em turnos separados.' : 'Modo todos contra o passador: cada pessoa descreve duas vezes, sem turnos consecutivos.';
   startNoPodeTurn(room);
 }
 function createNemDeck() {

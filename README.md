@@ -35,10 +35,10 @@ A versão digital traz 112 perguntas numéricas próprias, divididas entre 10 ca
 ## Jogar Não Pode
 
 1. Selecione **Não Pode**, reúna de 3 a 8 pessoas e quem criou a sala inicia a partida.
-2. Com 4 a 8 pessoas, o site forma dois times equilibrados. Cada pessoa recebe uma vez de 60 segundos para descrever palavras ao próprio time, sem dizer os cinco termos proibidos. O time adversário vê a carta e pode fiscalizar.
+2. Com 4 a 8 pessoas, o site forma dois times equilibrados. Cada pessoa recebe duas vezes de 60 segundos para descrever palavras ao próprio time, sem dizer os cinco termos proibidos. Os turnos da mesma pessoa não são consecutivos. O time adversário vê a carta e pode fiscalizar.
 3. O passador marca **Acertamos!** para pontuar. Se o time adversário sinalizar **NÃO PODE!**, a carta é descartada sem ponto.
-4. Com 3 pessoas, a partida usa o modo **Todos contra o passador**: uma pessoa descreve e as outras duas tentam adivinhar; quem tocar primeiro em **Acertamos!** ganha o ponto. As funções se alternam.
-5. A partida termina depois de todas as pessoas terem sua vez; vence o time ou jogador com mais pontos.
+4. Com 3 pessoas, a partida usa o modo **Todos contra o passador**: uma pessoa descreve e as outras duas tentam adivinhar; quem tocar primeiro em **Acertamos!** ganha o ponto. Cada pessoa passa duas vezes, sem turnos consecutivos.
+5. A partida termina depois de todas as pessoas terem passado duas vezes; vence o time ou jogador com mais pontos.
 
 Esta é uma adaptação digital com cartas originais. Como a descrição e os palpites são falados, cada grupo deve usar conversa presencial ou uma chamada de voz/vídeo à parte. A carta sinalizada como proibida é descartada sem ponto como regra desta versão.
 

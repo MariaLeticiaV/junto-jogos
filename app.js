@@ -238,5 +238,5 @@ document.querySelector('#copy-code').addEventListener('click', async event => {
 function exitRoom() { clearRoomSession(); socket.emit('leaveRoom'); roomState = null; dialog.close(); }
 document.querySelector('#leave-room').addEventListener('click', exitRoom);
 document.querySelector('#close-dialog').addEventListener('click', exitRoom);
-dialog.addEventListener('click', event => { if (event.target === dialog) exitRoom(); });
+dialog.addEventListener('cancel', event => event.preventDefault());
 codeInput.addEventListener('input', () => { codeInput.value = codeInput.value.replace(/[^a-z0-9]/gi, '').toUpperCase(); });

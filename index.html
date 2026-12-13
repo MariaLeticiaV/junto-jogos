@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Jogos rápidos para curtir com a sua turma.">
+  <title>Junto — jogos com a sua turma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Junto, início"><span class="brand-mark">j<span>.</span></span><span>junto</span></a>
+      <span class="top-note"><i></i> diversão em grupo</span>
+      <button class="avatar" aria-label="Perfil">✳</button>
+    </header>
+
+    <main id="inicio">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow"><span>✳</span> A SUA TURMA, O SEU JOGO</div>
+          <h1 id="hero-title">A diversão<br>é <em>junta.</em></h1>
+          <p>Escolha um jogo, chame a galera e deixe o resto acontecer.</p>
+          <div class="hero-meta"><span class="faces"><b>☺</b><b>✿</b><b>☻</b></span><span>bom mesmo é jogar em turma</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="sun"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="art-card art-card-one">✦</div><div class="art-card art-card-two">☺</div><div class="art-card art-card-three">?</div>
+          <span class="spark spark-one">✳</span><span class="spark spark-two">✦</span><span class="art-caption">RISADA<br>GARANTIDA</span>
+        </div>
+      </section>
+
+      <section class="games-section" aria-labelledby="games-title">
+        <div class="section-heading"><div><div class="eyebrow muted">PRIMEIRO, ESCOLHE A BRINCADEIRA</div><h2 id="games-title">O que vamos jogar?</h2></div><span class="game-count">03 JOGOS</span></div>
+        <div class="game-grid">
+          <button class="game-card selected" data-game="Não Pode" aria-pressed="true">
+            <span class="game-top"><span class="game-icon icon-coral">🙊</span><span class="select-check">✓</span></span>
+            <span class="game-name">Não Pode</span><span class="game-desc">Faça a turma adivinhar sem falar a palavra proibida.</span>
+            <span class="game-foot"><span>3+ pessoas</span><span class="play-arrow">↗</span></span>
+          </button>
+          <button class="game-card" data-game="Nem a Pato" aria-pressed="false">
+            <span class="game-top"><span class="game-icon icon-yellow">🦆</span><span class="select-check">✓</span></span>
+            <span class="game-name">Nem a Pato</span><span class="game-desc">Chute um número, mas sem exagerar: alguém pode dizer “<em><strong>Nem a pato</strong></em>!”</span>
+            <span class="game-foot"><span>4+ pessoas</span><span class="play-arrow">↗</span></span>
+          </button>
+          <button class="game-card" data-game="The Mind" aria-pressed="false">
+            <span class="game-top"><span class="game-icon icon-lilac">🧠</span><span class="select-check">✓</span></span>
+            <span class="game-name">The Mind</span><span class="game-desc">Joguem as cartas em sequência sem combinar nada.</span>
+            <span class="game-foot"><span>2–4 pessoas</span><span class="play-arrow">↗</span></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="room-panel" aria-labelledby="room-title">
+        <div class="room-intro"><div class="room-icon">⌂</div><div><div class="eyebrow muted">A SUA TURMA ESTÁ A UM CÓDIGO DE DISTÂNCIA</div><h2 id="room-title">Bora montar a sala?</h2><p>Crie uma sala nova ou entre na de alguém.</p></div></div>
+        <div class="room-controls"><label class="input-wrap"><span>SEU APELIDO</span><input id="nickname" maxlength="18" placeholder="Como a turma te chama?" autocomplete="nickname"></label>
+          <div class="room-actions"><button class="button button-primary" id="create-room"><span>＋</span> Criar sala <span class="button-arrow">↗</span></button><div class="join-wrap"><input id="room-code" maxlength="6" placeholder="CÓDIGO" aria-label="Código da sala"><button class="button button-secondary" id="join-room">Entrar <span>→</span></button></div></div>
+        </div>
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+      </section>
+
+      <footer><span>feito pra jogar junto <b>✳</b></span><span>UMA RODADA PUXA A OUTRA</span></footer>
+    </main>
+  </div>
+  <dialog id="room-dialog" class="room-dialog">
+    <button class="dialog-close" id="close-dialog" aria-label="Sair da sala">×</button>
+    <div class="dialog-icon">✳</div><div class="eyebrow muted">SALA DE JOGO</div><h2 id="dialog-game">The Mind</h2>
+    <p>Compartilhe o código para chamar a turma.</p>
+    <button class="room-code-display" id="copy-code" aria-label="Copiar código">------ <span>⧉</span></button>
+    <div class="dialog-small" id="dialog-message" role="status">Conectando à sala…</div>
+    <section id="lobby-view" class="lobby-view"><div class="lobby-heading">NA SALA <span id="player-count"></span></div><div id="room-players" class="room-players"></div><button class="button button-primary dialog-done" id="start-game">Começar partida <span>↗</span></button><div class="dialog-hint" id="host-hint"></div></section>
+    <section id="mind-view" class="mind-view" hidden>
+      <div class="mind-stats"><div><small>NÍVEL</small><b id="mind-level">1</b></div><div><small>VIDAS</small><b id="mind-lives">2</b></div><div><small>JOGADORES</small><b id="mind-count">2</b></div></div>
+      <p class="mind-message" id="mind-message">Joguem em ordem crescente.</p>
+      <div class="table-label">CARTAS JOGADAS</div><div class="played-cards" id="played-cards"></div>
+      <div class="table-label hand-label">SUA MÃO <span>toque numa carta para jogar</span></div><div class="my-hand" id="my-hand"></div>
+    </section>
+    <button class="button button-secondary leave-room" id="leave-room">Sair da sala</button>
+  </dialog>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

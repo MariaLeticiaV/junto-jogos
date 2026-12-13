@@ -1,0 +1,12 @@
+{
+  "name": "junto-jogos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Salas sincronizadas para jogar The Mind com amigos",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.1"
+  }
+}

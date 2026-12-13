@@ -84,15 +84,32 @@ function deal(room) {
   room.status = 'playing';
   room.message = `Nível ${room.level}: joguem em ordem crescente.`;
 }
+function shuffle(values) {
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values;
+}
+function createNemDeck() {
+  const categories = new Map();
+  nemQuestions.forEach((question, index) => {
+    if (!categories.has(question.category)) categories.set(question.category, []);
+    categories.get(question.category).push(index);
+  });
+
+  const categoryQuestions = [...categories.values()].map(indices => indices[randomInt(indices.length)]);
+  const selected = new Set(categoryQuestions);
+  const remaining = nemQuestions.map((_, index) => index).filter(index => !selected.has(index));
+  const deck = [...categoryQuestions, ...shuffle(remaining).slice(0, 10 - categoryQuestions.length)];
+  return shuffle(deck);
+}
 function drawNemQuestion(room) {
-  if (!room.nem.deck.length) room.nem.deck = nemQuestions.map((_, index) => index);
+  if (!room.nem.deck.length) room.nem.deck = createNemDeck();
   return nemQuestions[room.nem.deck.pop()];
 }
 function startNemGame(room) {
-  const deck = nemQuestions.map((_, index) => index);
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1); [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
+  const deck = createNemDeck();
   room.nem = {
     round: 1,
     deck,

@@ -57,9 +57,9 @@ module.exports = [
 
   // Dinossauros
   { category: 'Dinossauros', question: 'Quantos dentes tinha aproximadamente um Tyrannosaurus rex adulto?', answer: 60 },
-  { category: 'Dinossauros', question: 'Quantas vértebras havia no pescoço de um Brontossauro, segundo a carta?', answer: 15 },
+  { category: 'Dinossauros', question: 'Quantas vértebras havia no pescoço de um Brontossauro?', answer: 15 },
   { category: 'Dinossauros', question: 'Qual era o comprimento máximo aproximado do chifre de um Tricerátops, em centímetros?', answer: 115 },
-  { category: 'Dinossauros', question: 'Quantas espécies de dinossauros aparecem na trilogia original de Jurassic Park, segundo a carta?', answer: 16 },
-  { category: 'Dinossauros', question: 'Qual velocidade máxima, em km/h, a estimativa da carta atribui ao Compsognathus?', answer: 64 },
+  { category: 'Dinossauros', question: 'Quantas espécies de dinossauros aparecem na trilogia original de Jurassic Park?', answer: 16 },
+  { category: 'Dinossauros', question: 'Que velocidade máxima, em km/h, já foi estimada para o Compsognathus?', answer: 64 },
   { category: 'Dinossauros', question: 'Qual era a envergadura estimada do Quetzalcoatlus, em metros?', answer: 11 }
 ];

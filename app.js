@@ -144,6 +144,7 @@ function renderNoPode(state) {
   document.querySelector('#np-countdown').textContent = finished || !game.deadlineAt
     ? '—' : String(secondsUntilServerDeadline(game.deadlineAt));
   const correct = document.querySelector('#np-correct');
+  correct.textContent = game.mode === 'free' ? 'Acertei!' : 'Acertamos!';
   const flag = document.querySelector('#np-flag');
   correct.hidden = !game.canCorrect || finished;
   correct.disabled = finished;

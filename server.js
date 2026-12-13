@@ -65,10 +65,11 @@ function publicRoom(room, viewerId) {
   };
 }
 function publish(room) {
+  const serverNow = Date.now();
   for (const player of room.players.values()) {
     if (player.connected && player.socketId) {
       const state = publicRoom(room, player.id);
-      io.to(player.socketId).emit('roomState', { ...state, hand: room.hands.get(player.id) || [], myPlayerId: player.id });
+      io.to(player.socketId).emit('roomState', { ...state, serverNow, hand: room.hands.get(player.id) || [], myPlayerId: player.id });
     }
   }
 }
@@ -143,7 +144,7 @@ function startNoPodeTurn(room) {
     game.turnIndex += 1;
     startNoPodeTurn(room);
     publish(room);
-  }, 60000);
+  }, Math.max(0, game.deadlineAt - Date.now()));
   game.timer.unref?.();
 }
 function resolveNoPodeCard(room, actorId, kind) {

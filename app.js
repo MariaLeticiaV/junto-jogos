@@ -7,7 +7,12 @@ const dialog = document.querySelector('#room-dialog');
 const dialogMessage = document.querySelector('#dialog-message');
 let selectedGame = 'Não Pode';
 let roomState = null;
+let serverClockOffsetMs = 0;
 const roomSessionKey = 'junto-room-session';
+
+function secondsUntilServerDeadline(deadlineAt) {
+  return Math.max(0, Math.ceil((deadlineAt - (Date.now() + serverClockOffsetMs)) / 1000));
+}
 
 function saveRoomSession({ code, playerToken }, name) {
   try { localStorage.setItem(roomSessionKey, JSON.stringify({ code, playerToken, name })); }
@@ -137,7 +142,7 @@ function renderNoPode(state) {
     const item = document.createElement('li'); item.textContent = word; return item;
   }));
   document.querySelector('#np-countdown').textContent = finished || !game.deadlineAt
-    ? '—' : String(Math.max(0, Math.ceil((game.deadlineAt - Date.now()) / 1000)));
+    ? '—' : String(secondsUntilServerDeadline(game.deadlineAt));
   const correct = document.querySelector('#np-correct');
   const flag = document.querySelector('#np-flag');
   correct.hidden = !game.canCorrect || finished;
@@ -169,12 +174,13 @@ function renderNoPode(state) {
 }
 setInterval(() => {
   if (roomState?.game === 'Não Pode' && roomState.status === 'playing' && roomState.noPode?.deadlineAt) {
-    document.querySelector('#np-countdown').textContent = String(Math.max(0, Math.ceil((roomState.noPode.deadlineAt - Date.now()) / 1000)));
+    document.querySelector('#np-countdown').textContent = String(secondsUntilServerDeadline(roomState.noPode.deadlineAt));
   }
 }, 250);
 
 function createRoomState(state) {
   roomState = state;
+  if (Number.isFinite(state.serverNow)) serverClockOffsetMs = state.serverNow - Date.now();
   document.querySelector('#dialog-game').textContent = state.game;
   setRoomCode(state.code);
   document.querySelector('#lobby-view').hidden = state.status !== 'lobby';

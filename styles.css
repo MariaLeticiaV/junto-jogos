@@ -7,3 +7,4 @@
 .dialog-icon,.player-badge,#mind-lives{font-variant-emoji:text;color:var(--ink)}.player-status{font-size:8px;letter-spacing:.5px;color:#8c8e83;font-weight:700}.dialog-icon,.player-badge{font-family:'DM Sans',sans-serif}
 .game-manual{color:#687d3e;text-decoration:none;font-size:9px;font-weight:700;white-space:nowrap}.game-manual span{font-size:12px}.game-manual:hover{text-decoration:underline}
 @media(max-width:650px){.game-foot{grid-column:2/4;grid-row:3;flex-direction:row;align-items:center;justify-content:space-between;margin-top:5px;padding:0}.game-manual{font-size:9px}}
+.discarded-chip{background:#f4e7e1;border-color:#e5c8bc;color:#875848}

@@ -90,10 +90,18 @@ function createRoomState(state) {
     document.querySelector('#played-cards').replaceChildren(...state.played.map(card => {
       const chip = document.createElement('span'); chip.className = 'played-chip'; chip.textContent = card; return chip;
     }));
+    const discardedLabel = document.querySelector('#discarded-label');
+    const discardedCards = document.querySelector('#discarded-cards');
+    discardedLabel.hidden = !state.revealed?.length;
+    discardedCards.replaceChildren(...(state.revealed || []).map(card => {
+      const chip = document.createElement('span'); chip.className = 'played-chip discarded-chip'; chip.textContent = card; return chip;
+    }));
     const hand = document.querySelector('#my-hand');
+    const lowestCard = Math.min(...(state.hand || [Infinity]));
     hand.replaceChildren(...(state.hand || []).map(card => {
       const button = document.createElement('button'); button.className = 'hand-card'; button.textContent = card;
-      button.disabled = state.status !== 'playing';
+      button.disabled = state.status !== 'playing' || card !== lowestCard;
+      if (card !== lowestCard) button.title = 'Jogue primeiro a menor carta da sua mão.';
       button.addEventListener('click', () => socket.emit('playCard', { card }, result => { if (result && !result.ok) showRoomError(result.error); }));
       return button;
     }));

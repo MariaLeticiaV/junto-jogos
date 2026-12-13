@@ -185,7 +185,7 @@ io.on('connection', socket => {
     const room = rooms.get(socket.data.roomCode); const hand = room?.hands.get(playerId); const value = Number(card);
     if (!room || room.status !== 'playing') return fail(socket, callback, 'A rodada não está ativa.');
     if (!Number.isInteger(value) || !hand?.includes(value)) return fail(socket, callback, 'Essa carta não está na sua mão.');
-    hand.splice(hand.indexOf(value), 1); room.played.push(value); room.played.sort((a, b) => a - b);
+    hand.splice(hand.indexOf(value), 1); room.played.push(value);
     const wrongCards = [];
     for (const [playerId, otherHand] of room.hands) {
       const lower = otherHand.filter(n => n < value);
@@ -196,8 +196,9 @@ io.on('connection', socket => {
     }
     if (wrongCards.length) {
       room.lives -= 1; room.revealed.push(...wrongCards); room.revealed.sort((a, b) => a - b);
-      room.message = `Ops! ${wrongCards.sort((a, b) => a - b).join(', ')} ainda estavam nas mãos. Perderam uma vida.`;
-      if (room.lives <= 0) { room.status = 'lost'; room.message = 'As vidas acabaram. Tentem outra vez!'; }
+      const discarded = wrongCards.sort((a, b) => a - b).join(', ');
+      room.message = `A carta ${value} saiu antes das cartas ${discarded}, que ainda estavam nas mãos. Perderam uma vida.`;
+      if (room.lives <= 0) { room.status = 'lost'; room.message = `As vidas acabaram: a carta ${value} foi jogada antes das cartas ${discarded}. Tentem outra vez!`; }
     } else room.message = `${room.players.get(playerId)?.name || 'Alguém'} jogou ${value}.`;
     const roundDone = [...room.hands.values()].every(cards => cards.length === 0);
     if (room.status === 'playing' && roundDone) {

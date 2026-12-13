@@ -49,7 +49,7 @@ gameCards.forEach(card => {
 
 function getName() {
   const name = nickname.value.trim();
-  if (!name) { nickname.focus(); notice.textContent = 'Coloca seu apelido para continuar 🙂'; return ''; }
+  if (!name) { nickname.focus(); notice.textContent = 'Coloca seu apelido para continuar.'; return ''; }
   return name;
 }
 function showRoomError(message) { notice.textContent = message; dialogMessage.textContent = message; }

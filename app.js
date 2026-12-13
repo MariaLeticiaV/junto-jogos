@@ -21,8 +21,15 @@ function getName() {
   return name;
 }
 function showRoomError(message) { notice.textContent = message; dialogMessage.textContent = message; }
+function setRoomCode(code) {
+  const button = document.querySelector('#copy-code');
+  button.dataset.code = code;
+  button.replaceChildren(document.createTextNode(code));
+  const icon = document.createElement('span'); icon.textContent = '⧉';
+  button.append(' ', icon);
+}
 function openRoom(code) {
-  document.querySelector('#copy-code').dataset.code = code;
+  setRoomCode(code);
   if (!dialog.open) dialog.showModal();
   notice.textContent = '';
 }
@@ -30,7 +37,7 @@ function openRoom(code) {
 function createRoomState(state) {
   roomState = state;
   document.querySelector('#dialog-game').textContent = state.game;
-  document.querySelector('#copy-code').dataset.code = state.code;
+  setRoomCode(state.code);
   document.querySelector('#lobby-view').hidden = state.status !== 'lobby';
   document.querySelector('#mind-view').hidden = state.status === 'lobby';
   document.querySelector('#player-count').textContent = `${state.players.length}/4`;

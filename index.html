@@ -45,7 +45,7 @@
           <article class="game-card" data-game="Nem a Pato" role="button" tabindex="0" aria-pressed="false">
             <span class="game-top"><span class="game-icon icon-yellow">🦆</span><span class="select-check">✓</span></span>
             <span class="game-name">Nem a Pato</span><span class="game-desc">Chute um número, mas sem exagerar: alguém pode dizer “<em><strong>Nem a pato</strong></em>!”</span>
-            <span class="game-foot"><span>4+ pessoas</span><a class="game-manual" href="https://ludopedia-anexos.nyc3.digitaloceanspaces.com/nem_a_pato_manual_de_regras_em_pt_br_272005.pdf" target="_blank" rel="noopener noreferrer" aria-label="Ver manual do Nem a Pato em português (abre em nova aba)">Ver manual <span aria-hidden="true">↗</span></a></span>
+            <span class="game-foot"><span>2–10 pessoas</span><a class="game-manual" href="https://ludopedia-anexos.nyc3.digitaloceanspaces.com/nem_a_pato_manual_de_regras_em_pt_br_272005.pdf" target="_blank" rel="noopener noreferrer" aria-label="Ver manual do Nem a Pato em português (abre em nova aba)">Ver manual <span aria-hidden="true">↗</span></a></span>
           </article>
           <article class="game-card" data-game="The Mind" role="button" tabindex="0" aria-pressed="false">
             <span class="game-top"><span class="game-icon icon-lilac">🧠</span><span class="select-check">✓</span></span>
@@ -79,6 +79,18 @@
       <div class="table-label">CARTAS JOGADAS</div><div class="played-cards" id="played-cards"></div>
       <div class="table-label" id="discarded-label" hidden>CARTAS DESCARTADAS POR ERRO</div><div class="played-cards" id="discarded-cards"></div>
       <div class="table-label hand-label">SUA MÃO <span>toque na menor carta para jogar</span></div><div class="my-hand" id="my-hand"></div>
+    </section>
+    <section id="nem-view" class="nem-view" hidden>
+      <div class="nem-round"><span>RODADA</span><strong id="nem-round">1/10</strong></div>
+      <div class="nem-question"><span id="nem-category"></span><p id="nem-question-text"></p></div>
+      <div class="nem-current-bid" id="nem-current-bid"></div>
+      <p class="mind-message" id="nem-message"></p>
+      <div class="nem-turn" id="nem-turn"></div>
+      <div class="nem-actions">
+        <form id="nem-bid-form"><label for="nem-guess" id="nem-guess-label">Seu palpite</label><div class="nem-input-row"><input id="nem-guess" type="number" min="1" step="1" inputmode="numeric" placeholder="Digite um número" required><button class="button button-primary" type="submit" id="nem-bid-button">Palpitar</button></div></form>
+        <button class="button button-secondary nem-challenge" id="nem-challenge" hidden>Nem a Pato!</button>
+      </div>
+      <div class="table-label">PLACAR DA TURMA</div><div class="nem-scores" id="nem-scores"></div>
     </section>
     <button class="button button-secondary leave-room" id="leave-room">Sair da sala</button>
   </dialog>

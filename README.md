@@ -20,6 +20,16 @@ Se alguém sair durante uma partida, a rodada volta ao início e o aviso sobre a
 
 Se alguém perder a conexão ao alternar de aplicativo ou voltar ao navegador, o jogo tenta retomar a sala e preservar a mão por até cinco minutos. O botão **Sair da sala** encerra a participação imediatamente.
 
+## Jogar Nem a Pato
+
+1. Selecione **Nem a Pato**, escolha um apelido e crie a sala.
+2. Compartilhe o código com a turma. A partida aceita de 2 a 10 pessoas e só começa quando quem criou a sala iniciar.
+3. Em cada uma das 10 rodadas, a pessoa da vez faz um palpite numérico maior que o anterior ou contesta com **Nem a Pato!**.
+4. Ao contestar, a resposta é revelada e a carta vai para quem perdeu o desafio. Quem contestou começa a rodada seguinte.
+5. No fim, quem tiver mais cartas perde; em caso de empate, desempata a soma dos pontos de pato.
+
+A versão digital traz um conjunto inicial de perguntas próprias. As cartas físicas e os módulos avançados não estão incluídos ainda.
+
 ## Hospedagem
 
 O site e o servidor Socket.IO estão publicados juntos no Render, no plano Free. Após um período sem uso, o primeiro acesso pode levar cerca de um minuto para acordar o serviço. As salas ficam na memória do servidor; se o processo reiniciar, as salas abertas são encerradas.
@@ -38,5 +48,4 @@ O site ficará em `http://localhost:8000`. Para trocar a porta, use `npm start -
 ## Próximas evoluções
 
 - Persistir salas para sobreviver a reinicializações do servidor.
-- Completar regras e opções do The Mind.
-- Implementar **Não Pode** e **Nem a Pato**.
+- Implementar **Não Pode**.

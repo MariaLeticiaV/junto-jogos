@@ -3,12 +3,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt, randomBytes, randomUUID } = require('node:crypto');
 const { Server } = require('socket.io');
+const nemQuestions = require('./nem-a-pato');
 
 const root = __dirname;
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   if (pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true}'); return; }
   const requested = pathname === '/' ? '/index.html' : pathname;
+  if (!['/index.html', '/styles.css', '/app.js'].includes(requested)) {
+    res.writeHead(404).end('Not found'); return;
+  }
   const file = path.resolve(root, `.${requested}`);
   if (!file.startsWith(root + path.sep) && file !== path.join(root, 'index.html')) {
     res.writeHead(403).end('Forbidden'); return;
@@ -38,14 +42,24 @@ function publicRoom(room) {
     game: room.game,
     hostId: room.hostId,
     status: room.status,
-    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, connected: p.connected })),
+    players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, connected: p.connected, cards: room.nem?.scores.get(p.id)?.cards || 0, duckPoints: room.nem?.scores.get(p.id)?.duckPoints || 0 })),
     level: room.level,
     maxLevel: room.maxLevel,
     lives: room.lives,
     played: room.played,
     revealed: room.revealed,
     message: room.message,
-    notice: room.notice
+    notice: room.notice,
+    nem: room.nem ? {
+      round: room.nem.round,
+      totalRounds: 10,
+      currentPlayerId: room.nem.currentPlayerId,
+      currentBid: room.nem.currentBid,
+      bidderId: room.nem.bidderId,
+      question: { category: room.nem.question.category, text: room.nem.question.question },
+      outcome: room.nem.outcome,
+      losers: room.nem.losers
+    } : null
   };
 }
 function publish(room) {
@@ -69,6 +83,68 @@ function deal(room) {
   }
   room.status = 'playing';
   room.message = `Nível ${room.level}: joguem em ordem crescente.`;
+}
+function drawNemQuestion(room) {
+  if (!room.nem.deck.length) room.nem.deck = nemQuestions.map((_, index) => index);
+  return nemQuestions[room.nem.deck.pop()];
+}
+function startNemGame(room) {
+  const deck = nemQuestions.map((_, index) => index);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1); [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  room.nem = {
+    round: 1,
+    deck,
+    question: nemQuestions[deck.pop()],
+    currentPlayerId: room.hostId,
+    bidderId: null,
+    currentBid: null,
+    outcome: '',
+    losers: []
+  };
+  room.nem.scores = new Map([...room.players.keys()].map(id => [id, { cards: 0, duckPoints: 0 }]));
+  room.status = 'playing';
+  room.message = 'Façam seus palpites em sentido horário.';
+}
+function nextNemPlayer(room, currentId) {
+  const ids = [...room.players.keys()];
+  const index = ids.indexOf(currentId);
+  return ids[(index + 1 + ids.length) % ids.length];
+}
+function finishNemRound(room, challengerId) {
+  const nem = room.nem;
+  const previousBid = nem.currentBid;
+  const previousBidder = room.players.get(nem.bidderId);
+  const challenger = room.players.get(challengerId);
+  const bidderWasTooHigh = previousBid > nem.question.answer;
+  const cardOwnerId = bidderWasTooHigh ? nem.bidderId : challengerId;
+  const cardOwner = room.players.get(cardOwnerId);
+  const score = nem.scores.get(cardOwnerId);
+  score.cards += 1;
+  score.duckPoints += nem.question.duckPoints;
+  nem.outcome = bidderWasTooHigh
+    ? `${previousBidder.name} exagerou: a resposta era ${nem.question.answer}. A carta fica com ${previousBidder.name}.`
+    : `${previousBid} estava dentro da resposta ${nem.question.answer}. A carta fica com ${challenger.name}.`;
+  nem.round += 1;
+  if (nem.round > 10) {
+    const scoreRows = [...room.players.entries()].map(([id, player]) => ({ id, name: player.name, ...nem.scores.get(id) }));
+    const maxCards = Math.max(...scoreRows.map(row => row.cards));
+    let losers = scoreRows.filter(row => row.cards === maxCards);
+    if (losers.length > 1) {
+      const maxDuckPoints = Math.max(...losers.map(row => row.duckPoints));
+      losers = losers.filter(row => row.duckPoints === maxDuckPoints);
+    }
+    nem.losers = losers.map(row => row.id);
+    room.status = 'finished';
+    room.message = `${losers.map(row => row.name).join(', ')} ${losers.length === 1 ? 'ficou' : 'ficaram'} com o pato!`;
+    return;
+  }
+  nem.currentPlayerId = challengerId;
+  nem.currentBid = null;
+  nem.bidderId = null;
+  nem.question = drawNemQuestion(room);
+  room.message = `Rodada ${nem.round} de 10. ${challenger.name} começa.`;
 }
 function fail(socket, callback, message) {
   if (typeof callback === 'function') callback({ ok: false, error: message });
@@ -124,13 +200,13 @@ io.on('connection', socket => {
   socket.on('createRoom', ({ name, game } = {}, callback) => {
     const playerName = cleanName(name);
     if (!playerName) return fail(socket, callback, 'Digite um apelido para criar a sala.');
-    if (game !== 'The Mind') return fail(socket, callback, 'Nesta primeira versão, The Mind é o jogo disponível.');
+    if (!['The Mind', 'Nem a Pato'].includes(game)) return fail(socket, callback, 'Esse jogo ainda não está disponível para jogar.');
     leaveRoom(socket);
     const code = newCode();
     const playerId = randomUUID();
     const playerToken = randomBytes(32).toString('base64url');
     const player = { id: playerId, token: playerToken, name: playerName, socketId: socket.id, connected: true };
-    const room = { code, game, hostId: playerId, players: new Map([[playerId, player]]), status: 'lobby', level: 1, maxLevel: 12, lives: 0, played: [], revealed: [], hands: new Map(), message: 'Esperando a turma entrar.', notice: '', clearNoticeAfterRound: false };
+    const room = { code, game, hostId: playerId, players: new Map([[playerId, player]]), status: 'lobby', level: 1, maxLevel: 12, lives: 0, played: [], revealed: [], hands: new Map(), nem: null, message: 'Esperando a turma entrar.', notice: '', clearNoticeAfterRound: false };
     rooms.set(code, room); socket.data.roomCode = code; socket.data.playerId = playerId; socket.join(code); publish(room);
     if (callback) callback({ ok: true, code, playerToken });
   });
@@ -140,7 +216,8 @@ io.on('connection', socket => {
     if (!playerName) return fail(socket, callback, 'Digite um apelido para entrar.');
     if (!room) return fail(socket, callback, 'Não encontrei uma sala com esse código.');
     if (room.status !== 'lobby') return fail(socket, callback, 'Essa partida já começou.');
-    if (room.players.size >= 4) return fail(socket, callback, 'Essa sala já está cheia (máximo 4 pessoas).');
+    const maxPlayers = room.game === 'Nem a Pato' ? 10 : 4;
+    if (room.players.size >= maxPlayers) return fail(socket, callback, `Essa sala já está cheia (máximo ${maxPlayers} pessoas).`);
     if (socket.data.roomCode === roomCode) return fail(socket, callback, 'Você já está nessa sala.');
     leaveRoom(socket);
     const playerId = randomUUID();
@@ -170,7 +247,14 @@ io.on('connection', socket => {
     const room = rooms.get(socket.data.roomCode);
     if (!room) return fail(socket, callback, 'Entre em uma sala primeiro.');
     if (room.hostId !== socket.data.playerId) return fail(socket, callback, 'Só quem criou a sala pode começar.');
-    if (room.players.size < 2) return fail(socket, callback, 'Precisa de pelo menos 2 pessoas para jogar.');
+    const minPlayers = room.game === 'Nem a Pato' ? 2 : 2;
+    if (room.players.size < minPlayers) return fail(socket, callback, `Precisa de pelo menos ${minPlayers} pessoas para jogar.`);
+    if (room.game === 'Nem a Pato') {
+      startNemGame(room);
+      publish(room);
+      if (callback) callback({ ok: true });
+      return;
+    }
     room.level = 1;
     room.maxLevel = room.players.size === 2 ? 12 : room.players.size === 3 ? 10 : 8;
     room.lives = room.players.size;
@@ -215,6 +299,33 @@ io.on('connection', socket => {
       }
     }
     publish(room); if (callback) callback({ ok: true });
+  });
+
+  socket.on('nemGuess', ({ guess } = {}, callback) => {
+    const room = rooms.get(socket.data.roomCode);
+    const nem = room?.nem;
+    const value = Number(guess);
+    if (!room || room.game !== 'Nem a Pato' || room.status !== 'playing' || !nem) return fail(socket, callback, 'A partida não está ativa.');
+    if (socket.data.playerId !== nem.currentPlayerId) return fail(socket, callback, 'Aguarde sua vez.');
+    if (!Number.isSafeInteger(value) || value < 1) return fail(socket, callback, 'Digite um número inteiro positivo.');
+    if (nem.currentBid !== null && value <= nem.currentBid) return fail(socket, callback, 'Seu palpite precisa ser maior que o anterior.');
+    nem.currentBid = value;
+    nem.bidderId = socket.data.playerId;
+    nem.currentPlayerId = nextNemPlayer(room, socket.data.playerId);
+    nem.outcome = '';
+    room.message = `${room.players.get(socket.data.playerId).name} deu um palpite. Próxima pessoa, escolha um número maior ou desafie.`;
+    publish(room);
+    if (callback) callback({ ok: true });
+  });
+
+  socket.on('nemChallenge', (callback) => {
+    const room = rooms.get(socket.data.roomCode);
+    const nem = room?.nem;
+    if (!room || room.game !== 'Nem a Pato' || room.status !== 'playing' || !nem || nem.currentBid === null) return fail(socket, callback, 'Ainda não há palpite para contestar.');
+    if (socket.data.playerId !== nem.currentPlayerId) return fail(socket, callback, 'Aguarde sua vez.');
+    finishNemRound(room, socket.data.playerId);
+    publish(room);
+    if (callback) callback({ ok: true });
   });
 
   socket.on('leaveRoom', () => leaveRoom(socket));

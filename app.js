@@ -61,13 +61,54 @@ function openRoom(code) {
   notice.textContent = '';
 }
 
+function renderNem(state) {
+  const nem = state.nem;
+  if (!nem) return;
+  document.querySelector('#nem-round').textContent = `${Math.min(nem.round, nem.totalRounds)}/${nem.totalRounds}`;
+  document.querySelector('#nem-category').textContent = nem.question.category;
+  document.querySelector('#nem-question-text').textContent = nem.question.text;
+  document.querySelector('#nem-message').textContent = nem.outcome || state.message;
+  const bidder = state.players.find(player => player.id === nem.bidderId);
+  document.querySelector('#nem-current-bid').textContent = nem.currentBid === null
+    ? 'Ainda não há palpites nesta rodada.'
+    : `Palpite atual: ${nem.currentBid} · ${bidder?.name || 'jogador'}`;
+  const currentPlayer = state.players.find(player => player.id === nem.currentPlayerId);
+  const isMyTurn = state.myPlayerId === nem.currentPlayerId && state.status === 'playing';
+  document.querySelector('#nem-turn').textContent = state.status === 'finished'
+    ? 'Partida encerrada.'
+    : isMyTurn ? 'Sua vez: dê um palpite maior ou conteste o anterior.' : `Vez de ${currentPlayer?.name || 'outro jogador'}.`;
+  const guess = document.querySelector('#nem-guess');
+  const hasBid = nem.currentBid !== null;
+  guess.min = hasBid ? String(nem.currentBid + 1) : '1';
+  guess.placeholder = hasBid ? `Maior que ${nem.currentBid}` : 'Digite um número';
+  guess.disabled = !isMyTurn;
+  document.querySelector('#nem-guess-label').textContent = hasBid ? 'Dê um palpite maior' : 'Seu palpite inicial';
+  document.querySelector('#nem-bid-button').disabled = !isMyTurn;
+  const challenge = document.querySelector('#nem-challenge');
+  challenge.hidden = !hasBid;
+  challenge.disabled = !isMyTurn;
+  document.querySelector('#nem-scores').replaceChildren(...state.players.map(player => {
+    const row = document.createElement('div'); row.className = `nem-score${nem.losers?.includes(player.id) ? ' is-nem-loser' : ''}`;
+    const name = document.createElement('strong'); name.textContent = player.name;
+    const score = document.createElement('span'); score.textContent = `${player.cards} ${player.cards === 1 ? 'carta' : 'cartas'} · ${player.duckPoints} pontos de pato`;
+    row.append(name, score);
+    if (nem.losers?.includes(player.id)) { const badge = document.createElement('b'); badge.textContent = 'PATO DA MESA'; row.append(badge); }
+    return row;
+  }));
+  document.querySelector('#played-cards').replaceChildren();
+  document.querySelector('#discarded-label').hidden = true;
+  document.querySelector('#discarded-cards').replaceChildren();
+}
+
 function createRoomState(state) {
   roomState = state;
   document.querySelector('#dialog-game').textContent = state.game;
   setRoomCode(state.code);
   document.querySelector('#lobby-view').hidden = state.status !== 'lobby';
-  document.querySelector('#mind-view').hidden = state.status === 'lobby';
-  document.querySelector('#player-count').textContent = `${state.players.length}/4`;
+  document.querySelector('#mind-view').hidden = state.game !== 'The Mind' || state.status === 'lobby';
+  document.querySelector('#nem-view').hidden = state.game !== 'Nem a Pato' || state.status === 'lobby';
+  const maxPlayers = state.game === 'Nem a Pato' ? 10 : 4;
+  document.querySelector('#player-count').textContent = `${state.players.length}/${maxPlayers}`;
   document.querySelector('#room-players').replaceChildren(...state.players.map((player, index) => {
     const row = document.createElement('div'); row.className = 'player-row';
     const badge = document.createElement('span'); badge.className = 'player-badge'; badge.textContent = ['\u273f\uFE0E', '\u263A\uFE0E', '\u2726\uFE0E', '\u263B\uFE0E'][index];
@@ -82,7 +123,7 @@ function createRoomState(state) {
   start.hidden = !isHost;
   document.querySelector('#host-hint').textContent = isHost ? (state.players.length < 2 ? 'Espere mais alguém entrar para começar.' : 'Sua turma está pronta?') : 'Aguardando quem criou a sala começar.';
   dialogMessage.textContent = state.notice || (state.status === 'lobby' ? state.message : '');
-  if (state.status !== 'lobby') {
+  if (state.game === 'The Mind' && state.status !== 'lobby') {
     document.querySelector('#mind-level').textContent = state.level;
     document.querySelector('#mind-lives').textContent = '\u2665\uFE0E'.repeat(Math.max(0, state.lives)) || '—';
     document.querySelector('#mind-count').textContent = state.players.length;
@@ -106,6 +147,10 @@ function createRoomState(state) {
       return button;
     }));
     if (state.status === 'lost' || state.status === 'won') dialogMessage.textContent = state.message;
+  }
+  if (state.game === 'Nem a Pato' && state.status !== 'lobby') {
+    renderNem(state);
+    if (state.status === 'finished') dialogMessage.textContent = state.message;
   }
 }
 
@@ -137,7 +182,7 @@ socket.on('connect_error', () => { if (dialog.open) dialogMessage.textContent = 
 
 document.querySelector('#create-room').addEventListener('click', () => {
   const name = getName(); if (!name) return;
-  if (selectedGame !== 'The Mind') { notice.textContent = 'Esse jogo ainda está chegando. The Mind é o primeiro disponível para jogar.'; return; }
+  if (!['The Mind', 'Nem a Pato'].includes(selectedGame)) { notice.textContent = 'Esse jogo ainda está chegando.'; return; }
   clearRoomSession();
   socket.emit('createRoom', { name, game: selectedGame }, result => {
     if (!result?.ok) return showRoomError(result?.error || 'Não foi possível criar a sala.');
@@ -160,6 +205,17 @@ document.querySelector('#join-room').addEventListener('click', () => {
 
 document.querySelector('#start-game').addEventListener('click', () => {
   socket.emit('startGame', result => { if (result && !result.ok) showRoomError(result.error); });
+});
+document.querySelector('#nem-bid-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const guess = Number(document.querySelector('#nem-guess').value);
+  socket.emit('nemGuess', { guess }, result => {
+    if (!result?.ok) return showRoomError(result?.error || 'Não foi possível registrar o palpite.');
+    document.querySelector('#nem-guess').value = '';
+  });
+});
+document.querySelector('#nem-challenge').addEventListener('click', () => {
+  socket.emit('nemChallenge', result => { if (result && !result.ok) showRoomError(result.error); });
 });
 document.querySelector('#copy-code').addEventListener('click', async event => {
   const code = event.currentTarget.dataset.code;
